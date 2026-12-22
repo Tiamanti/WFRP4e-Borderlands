@@ -27,7 +27,7 @@ parameter into the pure roll functions below it, so those stay unit-testable wit
 
 | File | Exports | Purpose |
 |------|---------|---------|
-| `borderlands-command.mjs` | `handleBorderlandsCommand` | GM check, parses `/borderlands [sceneName] [mapSize=WxH]` args (falling back to the `defaultMapSize` setting, itself parsed the same way, when no `mapSize=WxH` arg is given), opens `BorderlandsWizard` |
+| `borderlands-command.mjs` | `handleBorderlandsCommand`, `onChatMessage`, `parseBorderlandsArgs` | GM check, opens `BorderlandsWizard`; `mapSize` falls back to the `defaultMapSize` setting. `/borderlands [sceneName] [mapSize=WxH]` is parsed here rather than by the system, whose parser ends the name at the first space |
 
 ## src/apps/
 
@@ -55,6 +55,7 @@ Orchestration and one module per SPECS.md process. All six phases are implemente
 | `geography-chat.mjs` | `postGeographySummary` | Posts the roll log plus a regions/rivers/cliffs placement summary to chat ("Label — N squares (total)" / "River (total)" lines) as a GM-only ("selfroll") message once `generateGeography` finishes |
 | `geography-journal.mjs` | `createGeographyJournal`, `collectFeatureDescriptions` | Creates "`<Map Name>` - Geography" (a placement-count summary, then one paragraph per unique terrain/river/special feature rolled, using its book description) once `generateGeography` finishes |
 | `journal-folder.mjs` | `getOrCreateJournalFolder` | Creates/reuses the shared "`<Map Name>`" JournalEntry folder every phase's journals get filed into (`region.journalFolderId`) |
+| `journal-pages.mjs` | `createJournalPages` | Adds journal pages in a fixed order. Foundry may store and return documents created together in another order, so never match them to their data by index |
 | `map-size.mjs` | `parseMapSize`, `DEFAULT_MAP_SIZE` | Parses the `/borderlands` command's `mapSize=WxH` arg, defaulting to 20x20 |
 | `ruins.mjs` | `generateAncientRuins`, `rollAncientRuins`, `rollOriginalPurpose`, `rollSuggestedAge`, `pickRandomCell` | ANCIENT RUINS PROCESS rolls (Tables 1-3..1-8). `generateAncientRuins` is the `runPhase`-compatible orchestrator (throws if Geography hasn't created a scene yet); the rest are pure and unit-tested |
 | `ruins-scene.mjs` | `createRuinsJournal`, `placeRuinNotes` | Creates/appends to "`<Map Name>` - Ancient Ruins" (one page per ruin) and pins a scene `Note` per ruin, deep-linked to its page and centered on its cell — real hex center via `scene.grid.getCenterPoint` on a hex Scene, same `scene.grid.isHexagonal` branch as `geography-scene.mjs`; `ruins.mjs`'s own cell picking stays grid-shape-agnostic — isolated from the pure logic above so that stays unit-testable |

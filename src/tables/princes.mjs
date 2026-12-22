@@ -77,7 +77,7 @@ export const PRINCE_TYPES = {
             "Language (Classical)", "Language (Reikspiel)", "Language (Tilean)",
             "Melee (Fencing)", "Melee (Flail)", "Melee (Two-Handed)",
         ],
-        talents: ["Etiquette (Nobles)", "Master Orator", "Public Speaking", "Strike Mighty Blow", "Read/Write"],
+        talents: ["Etiquette (Nobles)", "Master Orator", "Public Speaker", "Strike Mighty Blow", "Read/Write"],
         guidanceNotes: [
             "Specialist Weapon Group (Cavalry) has no 4e weapon-group skill equivalent (Cavalry isn't a weapon type in 4e) — consider the Ride skill or riding-specific Talents instead.",
         ],
@@ -114,7 +114,7 @@ export const PRINCE_TYPES = {
             "Trade (Cook)", "Trade (Merchant) +10%",
         ],
         // Blather converts to Charm (already listed via Charm +10%) plus a Blather talent — see below.
-        talents: ["Dealmaker", "Master Orator", "Public Speaking", "Savvy", "Schemer", "Etiquette (Criminals)", "Super Numerate", "Blather", "Read/Write"],
+        talents: ["Dealmaker", "Master Orator", "Public Speaker", "Savvy", "Schemer", "Etiquette (Criminals)", "Super Numerate", "Blather", "Read/Write"],
         guidanceNotes: [],
         armour: "None",
         weapons: "Hand Weapon (Sword)",
@@ -130,7 +130,7 @@ export const PRINCE_TYPES = {
             "Haggle", "Intimidate", "Perception", "Perform (Actor)", "Ride", "Language (Classical)",
             "Language (Reikspiel)", "Melee (Fencing)",
         ],
-        talents: ["Etiquette (Nobles)", "Master Orator", "Public Speaking", "Schemer", "Etiquette (Criminals)", "Blather", "Read/Write"],
+        talents: ["Etiquette (Nobles)", "Master Orator", "Public Speaker", "Schemer", "Etiquette (Criminals)", "Blather", "Read/Write"],
         guidanceNotes: [],
         armour: "None",
         weapons: "Foil",
@@ -154,7 +154,7 @@ export const PRINCE_TYPES = {
         ],
         talents: [
             "Aethyric Attunement", "Invoke", "Lightning Reflexes", "Master Orator", "Petty Magic (Divine)",
-            "Public Speaking", "Seasoned Traveller", "Strike to Stun", "Warrior Born", "Magical Sense", "Read/Write",
+            "Public Speaker", "Seasoned Traveller", "Strike to Stun", "Warrior Born", "Magical Sense", "Read/Write",
         ],
         guidanceNotes: [
             "Divine Lore (one) converted to a generic Invoke Talent — pick a specific Prayer/Lore focus for this Priest.",

@@ -33,8 +33,7 @@ describe("Princes", () => {
         });
     }
 
-    // "Public Speaking" is called "Public Speaker" in the Core Rulebook.
-    test.fails("finds every skill and talent of the princes in the compendiums", async () => {
+    test("finds every skill and talent of the princes in the compendiums", async () => {
         const { findExactName, findBaseName } = game.wfrp4e.utility;
         const missing = new Set();
         for (const { skills, talents } of Object.values(PRINCE_TYPES)) {

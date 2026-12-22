@@ -53,8 +53,7 @@ describe("Ancient Ruins", () => {
         });
     }
 
-    // Pages are matched to ruins by their position in the returned array, which Foundry does not guarantee.
-    test.fails("links every pin to the page of its own ruin", async ({ fw }) => {
+    test("links every pin to the page of its own ruin", async ({ fw }) => {
         await openWizard(fw);
         await runPhase(fw, "geography");
         shufflePages();

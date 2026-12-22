@@ -5,6 +5,7 @@
 
 import { RUIN_TYPE_DESCRIPTIONS, MENACE_DESCRIPTIONS, PURPOSE_DESCRIPTIONS, REASON_DESCRIPTIONS } from "../tables/ruins.mjs";
 import { getOrCreateJournalFolder } from "./journal-folder.mjs";
+import { createJournalPages } from "./journal-pages.mjs";
 import { hexColumnOf } from "./geography-scene.mjs";
 
 function renderRuinPageHtml(ruin) {
@@ -29,7 +30,7 @@ export async function createRuinsJournal(region, ruins) {
     }
 
     const startIndex = region.ruins.entries.length;
-    const pages = await journal.createEmbeddedDocuments("JournalEntryPage", ruins.map((ruin, i) => ({
+    const pages = await createJournalPages(journal, ruins.map((ruin, i) => ({
         name: `Ruin ${startIndex + i + 1}: ${ruin.type}`,
         text: { content: renderRuinPageHtml(ruin), format: CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML },
     })));

@@ -17,6 +17,7 @@ import {
     MUTUAL_RELATIONS,
 } from "../tables/relationships.mjs";
 import { getOrCreateJournalFolder } from "./journal-folder.mjs";
+import { createJournalPages } from "./journal-pages.mjs";
 
 /**
  * Whether `relationship` belongs on `princeId`'s page. Mutual natures (Alliance/Rivalry/War)
@@ -116,6 +117,6 @@ export async function createRelationshipsJournal(region, princes, allRelationshi
     }
 
     if (toUpdate.length) await journal.updateEmbeddedDocuments("JournalEntryPage", toUpdate);
-    const createdPages = toCreate.length ? await journal.createEmbeddedDocuments("JournalEntryPage", toCreate) : [];
+    const createdPages = toCreate.length ? await createJournalPages(journal, toCreate) : [];
     return { journal, pages: createdPages };
 }

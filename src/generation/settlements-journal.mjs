@@ -11,6 +11,7 @@ import {
     COMMUNITY_FEATURE_DESCRIPTIONS, SPECIAL_FEATURE_DESCRIPTIONS, PLACEMENT_GUIDANCE,
 } from "../tables/settlements.mjs";
 import { getOrCreateJournalFolder } from "./journal-folder.mjs";
+import { createJournalPages } from "./journal-pages.mjs";
 
 const RESOURCE_KINDS = new Set(["Resource", "Craft", "Oddity", "Market"]);
 
@@ -93,6 +94,6 @@ export async function createSettlementsJournal(region, princes, allSettlements) 
     }
 
     if (toUpdate.length) await journal.updateEmbeddedDocuments("JournalEntryPage", toUpdate);
-    const createdPages = toCreate.length ? await journal.createEmbeddedDocuments("JournalEntryPage", toCreate) : [];
+    const createdPages = toCreate.length ? await createJournalPages(journal, toCreate) : [];
     return { journal, pages: createdPages };
 }

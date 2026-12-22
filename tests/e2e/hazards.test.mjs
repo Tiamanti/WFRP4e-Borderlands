@@ -36,20 +36,19 @@ describe("Hazards", () => {
         });
     }
 
-    test.fails("names the leader of a Greenskin horde", async ({ fw }) => {
+    test("names the leader of a Greenskin horde", async ({ fw }) => {
         await openWizard(fw);
         await runPhase(fw, "hazards", { dice: [ONE_LAIR, GREENSKIN, ...d10([1, 1, 1, 1, 4])] });
-        // Shows "Black Orcss".
-        expect(journalOf("hazards").pages[0].html.textContent).toMatch(/Leader: Black Orcs\b/);
+        expect(journalOf("hazards").pages[0].html.textContent).toMatch(/Leader: Black Orcs(?!s)/);
     });
 
-    // Most results of Table 1-2 have no size, and are shown as "null squares".
-    test.fails("gives a horde of over 1000 a raiding area", async ({ fw }) => {
+    // Most results of Table 1-2 have no size.
+    test("gives a horde of over 1000 a raiding area", async ({ fw }) => {
         await openWizard(fw);
         const FERTILE_VALLEY = 3;
         await runPhase(fw, "hazards", { dice: [ONE_LAIR, GREENSKIN, ...d10([10, 10, 1, 1, 1, FERTILE_VALLEY])] });
         const text = journalOf("hazards").pages[0].html.textContent;
-        expect(text).toContain("Fertile Valley");
+        expect(text).toContain("Fertile Valley): no size given");
         expect(text).not.toMatch(BROKEN_TEXT);
     });
 
@@ -71,8 +70,7 @@ describe("Hazards", () => {
         expect(pageNumbers().sort()).toEqual([1, 2]);
     });
 
-    // Without a `sort` value the journal lists the pages in the order Foundry happened to store them.
-    test.fails("lists the lairs in order", async ({ fw }) => {
+    test("lists the lairs in order", async ({ fw }) => {
         await openWizard(fw);
         shufflePages();
         await runPhase(fw, "hazards", { lairs: "moderate", dice: [ONE_LAIR] });

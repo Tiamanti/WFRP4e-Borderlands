@@ -77,6 +77,7 @@ src/
     hazards.mjs  hazards-journal.mjs  hazards-chat.mjs
     names.mjs                 # Appendix I place names, consumed by settlements.mjs
     journal-folder.mjs        # shared per-region JournalEntry folder
+    journal-pages.mjs         # adds journal pages in a fixed order
     map-size.mjs              # "WxH" parsing shared by the command and the setting
                                # Each phase splits into a *pure* file (rolls only, `Roll`
                                # is the only dependency, fully unit-tested) and one or more

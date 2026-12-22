@@ -20,8 +20,7 @@ describe("/borderlands", () => {
         expect(region().geography).toMatchObject({ sceneName: "The Howling Hills", mapSize: { width: 15, height: 10 } });
     });
 
-    // The command's own example. Only the first word is used.
-    test.fails("takes a name with spaces, as in the example in /help", async ({ fw }) => {
+    test("takes a name with spaces, as in the example in /help", async ({ fw }) => {
         await openWizard(fw, "My Region mapSize=15x15");
         expect(region().geography.sceneName).toBe("My Region");
     });
