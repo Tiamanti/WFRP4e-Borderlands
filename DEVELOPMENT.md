@@ -31,12 +31,25 @@ One-shot production bundle (no watch).
 
 ## Tests
 
+### Unit tests
+
 Vitest, Node environment, Foundry globals stubbed in `tests/setup.mjs`.
 
 ```bash
 npm test                                       # run all
 npm run test:watch                             # watch mode
 npx vitest run tests/generation/region.test.mjs # one file
+```
+
+### End-to-end tests
+
+The wizard and every document it creates, in a real Foundry on a simulated DOM. Needs a Foundry licence in `.env`; see
+[`tests/e2e/README.md`](tests/e2e/README.md).
+
+```bash
+npm run test:e2e                               # run all
+npm run test:e2e -- princes                    # one file
+npm run test:e2e:watch                         # watch mode, restart after changing the module
 ```
 
 ## Project layout
@@ -67,8 +80,8 @@ src/
                                # Each phase splits into a *pure* file (rolls only, `Roll`
                                # is the only dependency, fully unit-tested) and one or more
                                # *-scene/-journal/-actor/-chat.mjs Foundry-effects files
-                               # (Scene/JournalEntry/Actor/ChatMessage creation — not unit
-                               # tested, see "Extending the module" below)
+                               # (Scene/JournalEntry/Actor/ChatMessage creation — covered
+                               # by tests/e2e, see "Extending the module" below)
   tables/
     geography.mjs  ruins.mjs  princes.mjs  relationships.mjs
     settlements.mjs  hazards.mjs  names.mjs  race-conversion.mjs
@@ -83,6 +96,7 @@ tests/
   setup.mjs                   # global stubs for vitest unit tests, incl. a controllable Roll
   tables/                     # table-data coverage tests (band completeness, descriptions)
   generation/                 # roll-logic unit tests, one file per phase/concern
+  e2e/                        # headless tests against a real Foundry, one file per phase
 
 docs/
   SOURCE-MAP.md                # exhaustive source file map: every file, its exports, purpose
@@ -106,7 +120,7 @@ conventions carry across the whole codebase, worth knowing before changing anyth
   — no `game.*`/`Scene`/`JournalEntry`/`Actor` references — so they run and get unit-tested
   under plain Node with `tests/setup.mjs`'s stubbed `Roll`. Anything that touches a real
   Foundry document lives in a sibling `*-scene.mjs`/`*-journal.mjs`/`*-actor.mjs`/`*-chat.mjs`
-  file instead, and is *not* unit tested (verified by hand in a live Foundry world instead).
+  file instead, and is covered by the end-to-end tests in `tests/e2e/`.
   Keep new work on the correct side of that split.
 - **A `game.settings` value is read once, at its single Foundry-side call site, and passed
   down as a plain parameter** into the pure functions below it (see `settings.mjs` and how

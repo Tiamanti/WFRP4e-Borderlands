@@ -6,6 +6,6 @@ export default defineConfig({
         environment: "node",
         setupFiles: ["./tests/setup.mjs"],
         clearMocks: true,
-        exclude: ["**/node_modules/**"],
+        exclude: ["**/node_modules/**", "tests/e2e/**"],
     },
 });

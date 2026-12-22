@@ -8,6 +8,7 @@ Module: WFRP4e Borderlands region generator (Renegade Crowns). Single ESM bundle
 npm run build    # rollup --watch → foundry-path.js target
 npm run release  # production bundle
 npm test         # vitest unit tests (Node, stubs in tests/setup.mjs)
+npm run test:e2e # vitest, headless: real Foundry server + client on a simulated DOM
 ```
 
 ## Status
@@ -64,7 +65,7 @@ personal name — left to the GM, per direction).
 - Foundry min v13; uses ApplicationV2 API (see `src/apps/borderlands-wizard.mjs`).
 - Every phase's roll logic (`generation/<phase>.mjs`) is pure (`Roll` only) and unit-tested;
   anything touching a real Foundry document lives in a sibling `*-scene/-journal/-actor/
-  -chat.mjs` file and isn't unit-tested. Don't mix the two in one file.
+  -chat.mjs` file and is covered by the e2e tests instead. Don't mix the two in one file.
 
 ## Known Limitations
 
@@ -89,4 +90,5 @@ personal name — left to the GM, per direction).
 | `docs/SOURCE-MAP.md` | All src files, exports, region data shape |
 | `docs/DECISIONS.md` | Scannable list of every non-obvious/locked-in design decision |
 | `PLAN.md` | Full chronological design log, phase by phase (the detailed "why") |
+| `tests/e2e/README.md` | End-to-end tests: setup, helpers, known-bug tests |
 | `DEVELOPMENT.md` | Build/test workflow, project layout, conventions for extending the module |
