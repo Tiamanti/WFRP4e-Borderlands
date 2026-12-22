@@ -1,5 +1,15 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { REGION_PHASES, createRegion, runPhase, isPhaseDone } from "../../src/generation/region.mjs";
+import { regionSetting } from "../../src/settings.mjs";
+
+describe("regionSetting", () => {
+    it("prefers what was chosen for the region, also when that is off", () => {
+        vi.stubGlobal("game", { settings: { get: () => true } });
+        expect(regionSetting(createRegion({ options: { mapLegend: false } }), "mapLegend")).toBe(false);
+        expect(regionSetting(createRegion(), "mapLegend")).toBe(true);
+        vi.unstubAllGlobals();
+    });
+});
 
 describe("region", () => {
     it("creates an empty region with one field per phase", () => {

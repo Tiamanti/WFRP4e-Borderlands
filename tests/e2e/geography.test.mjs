@@ -14,6 +14,7 @@ describe("Geography", () => {
 
         expect(scene()).toMatchObject({ name: "Test Region", active: true, width: 800, height: 600, padding: 0 });
         expect(scene().grid.type).toBe(CONST.GRID_TYPES.SQUARE);
+        expect(scene().grid).toMatchObject({ distance: 4, units: "mi" });
         expect(scene().environment.globalLight.enabled).toBe(true);
 
         const corners = cells().map(({ x, y }) => `${x},${y}`);
@@ -33,6 +34,7 @@ describe("Geography", () => {
         await runPhase(fw, "geography");
 
         expect(scene().grid.type).toBe(CONST.GRID_TYPES.HEXODDR);
+        expect(scene().grid).toMatchObject({ distance: 4, units: "mi" });
         expect(cells()).toHaveLength(8 * 6);
         expect(scene().drawings.some(drawing => flags(drawing).feature === "HexBorderFiller")).toBe(true);
         const { width, height } = scene();
@@ -76,6 +78,17 @@ describe("Geography", () => {
         await runPhase(fw, "geography");
         expect(warnings()).toEqual([expect.stringContaining("uses colored cells instead")]);
         expect(cells()).toHaveLength(8 * 6);
+    });
+
+    test("a re-run measures an older scene in miles, but keeps a distance the GM chose", async ({ fw }) => {
+        await openWizard(fw);
+        await runPhase(fw, "geography");
+        await scene().update({ grid: game.system.grid });
+        await runPhase(fw, "geography");
+        expect(scene().grid).toMatchObject({ distance: 4, units: "mi" });
+        await scene().update({ "grid.distance": 6, "grid.units": "km" });
+        await runPhase(fw, "geography");
+        expect(scene().grid).toMatchObject({ distance: 6, units: "km" });
     });
 
     test("a re-run repaints the same scene and keeps its grid", async ({ fw }) => {

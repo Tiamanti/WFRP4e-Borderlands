@@ -98,6 +98,27 @@ test("the legend can be turned off", async ({ fw }) => {
     }
 });
 
+test("the popup of the Create Borderland button checks the size, and its choices beat the settings", async ({ fw }) => {
+    await fw.executeInFoundry(async () => {
+        await foundry.applications.instances.get("borderlands-wizard")?.close();
+        await ui.scenes.render({ force: true });
+        ui.scenes.element.querySelector("button.create-borderland").click();
+    });
+    await fw.waitForSelector("#borderlands-region-details form");
+    await fw.screenshot("region-details.png");
+    const submit = values => fw.executeInFoundry(values => {
+        const { elements } = document.querySelector("#borderlands-region-details form");
+        for (const [name, value] of Object.entries(values)) elements[name][typeof value === "boolean" ? "checked" : "value"] = value;
+        document.querySelector('#borderlands-region-details [data-action="ok"]')?.click();
+    }, values);
+    await submit({ sceneName: "Popup Region", width: 0, height: 8, defaultGridShape: "square", mapLegend: false });
+    expect(await fw.executeInFoundry(() => Boolean(document.querySelector("#borderlands-region-details form:invalid")))).toBe(true);
+    await submit({ width: 10 });
+    const map = await runGeography(fw, { isRerun: true });
+    expect(map).toMatchObject({ width: 10 * 100, height: 8 * 100, warnings: [] });
+    expect(map.src).toBeTruthy();
+});
+
 test("a re-run replaces the image, and colored cells remove it", async ({ fw }) => {
     const first = await runGeography(fw);
     const second = await runGeography(fw, { isRerun: true });
