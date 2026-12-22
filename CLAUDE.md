@@ -80,7 +80,8 @@ personal name — left to the GM, per direction).
 `src/wfrp4e-borderlands.mjs` → `Hooks.once("init")` calls `settings.mjs#registerSettings`;
 `Hooks.once("setup")` registers `/borderlands` via `game.wfrp4e.commands.add` →
 `commands/borderlands-command.mjs#handleBorderlandsCommand` (GM check) → opens
-`apps/borderlands-wizard.mjs#BorderlandsWizard`.
+`apps/borderlands-wizard.mjs#BorderlandsWizard`. `renderSceneDirectory` adds the
+"Create Borderland" button (`apps/scenes-button.mjs`), which calls the same handler without args.
 
 ## Docs
 

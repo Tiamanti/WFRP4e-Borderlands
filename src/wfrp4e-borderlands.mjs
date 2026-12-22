@@ -1,7 +1,10 @@
 import { handleBorderlandsCommand } from "./commands/borderlands-command.mjs";
+import { addCreateBorderlandButton } from "./apps/scenes-button.mjs";
 import { registerSettings } from "./settings.mjs";
 
 Hooks.once("init", registerSettings);
+
+Hooks.on("renderSceneDirectory", addCreateBorderlandButton);
 
 Hooks.once("setup", () => {
     game.wfrp4e.commands.add({

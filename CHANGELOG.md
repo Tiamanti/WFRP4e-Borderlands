@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Create Borderland** button in the Scenes tab, which opens the wizard with the default name and map size.
 - Project scaffold: build tooling (Rollup/vitest), `/borderlands` command, `BorderlandsWizard`
   ApplicationV2 app, and the six-phase generation pipeline matching SPECS.md.
 - **Geography**: Table 1-1/1-2 rolls, redesigned as a single one-shot batch (same trigger as

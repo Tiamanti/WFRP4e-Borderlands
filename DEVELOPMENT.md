@@ -65,6 +65,7 @@ src/
     borderlands-wizard.mjs    # ApplicationV2 wizard stepping through the 6 phases
     geography-roller.mjs      # Geography's own interactive roll-and-paint dialog
     lair-style-dialog.mjs     # Hazards' GM-chosen Few/Moderate/Many prompt
+    scenes-button.mjs         # "Create Borderland" button in the Scenes tab
   generation/
     region.mjs                # REGION_PHASES registry, region data shape, runPhase()
     geography.mjs  geography-grid.mjs  geography-scene.mjs

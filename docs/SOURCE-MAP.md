@@ -3,7 +3,8 @@
 ## Entry point
 
 `src/wfrp4e-borderlands.mjs` — registers the module's 3 settings (`Hooks.once("init")`) and
-the `/borderlands` command (`Hooks.once("setup")`).
+the `/borderlands` command (`Hooks.once("setup")`), and adds the Scenes tab button
+(`Hooks.on("renderSceneDirectory")`).
 
 ## src/settings.mjs
 
@@ -34,6 +35,7 @@ parameter into the pure roll functions below it, so those stay unit-testable wit
 |------|---------|---------|
 | `borderlands-wizard.mjs` | `BorderlandsWizard` (default) | ApplicationV2 wizard stepping through the six phases in `REGION_PHASES`; every phase (including Geography, since the redesign) runs through the generic one-shot `runPhase` flow — Hazards is the only remaining special case, prompting `promptLairStyle()` first |
 | `lair-style-dialog.mjs` | `promptLairStyle` | `DialogV2` Few/Moderate/Many prompt for Table 4-1's GM-chosen campaign style — resolves to `"few"`/`"moderate"`/`"many"`, or `undefined` if dismissed |
+| `scenes-button.mjs` | `addCreateBorderlandButton` | Adds "Create Borderland" to the Scenes tab, which opens the wizard like `/borderlands` without args |
 
 ## src/generation/
 
