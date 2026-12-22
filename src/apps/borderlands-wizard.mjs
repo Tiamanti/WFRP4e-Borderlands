@@ -31,10 +31,10 @@ export default class BorderlandsWizard extends HandlebarsApplicationMixin(Applic
         }
     };
 
-    /** @param {{sceneName?: string, mapSize?: {width: number, height: number}}} [options] */
-    constructor({ sceneName, mapSize, ...appOptions } = {}) {
+    /** @param {{sceneName?: string, mapSize?: {width: number, height: number}, options?: object}} [options] */
+    constructor({ sceneName, mapSize, options, ...appOptions } = {}) {
         super(appOptions);
-        this.region = createRegion({ sceneName, mapSize });
+        this.region = createRegion({ sceneName, mapSize, options });
     }
 
     async _prepareContext(options) {

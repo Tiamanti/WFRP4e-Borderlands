@@ -19,8 +19,10 @@ export const REGION_PHASES = [
 ];
 
 /** Empty region data shape — one array/object per phase's output. */
-export function createRegion({ sceneName = "Borderlands", mapSize = { width: 20, height: 20 }, gridShape = "square" } = {}) {
+export function createRegion({ sceneName = "Borderlands", mapSize = { width: 20, height: 20 }, gridShape = "square", options = {} } = {}) {
     return {
+        // Choices for this region that replace the module settings of the same name (settings.mjs#regionSetting).
+        options,
         // Shared by every phase's Journal Entries (see generation/journal-folder.mjs) —
         // one "<Map Name>" folder holds Geography's, Ruins', etc. journals together.
         journalFolderId: null,

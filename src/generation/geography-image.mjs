@@ -3,7 +3,7 @@
 
 import { legendEntries, loadLegendFont } from "../illustration/legend.mjs";
 import { paintMap, pictureWidth, requiredTiles } from "../illustration/map-painter.mjs";
-import { MODULE_ID, SETTINGS } from "../settings.mjs";
+import { MODULE_ID } from "../settings.mjs";
 import { cliffPoint, hexColumnOf, riverPoint } from "./geography-scene.mjs";
 
 /** Pixels in the picture per pixel of the scene. Lower for large maps, as many graphics cards stop at MAX_SIDE. */
@@ -24,9 +24,8 @@ function extendMouth(path, points, grid) {
 }
 
 /** @returns {import("../illustration/map-painter.mjs").MapPicture} */
-function pictureOf(scene, { grid, rivers, cliffs }) {
+function pictureOf(scene, { grid, rivers, cliffs, hasLegend }) {
     const isHex = scene.grid.isHexagonal;
-    const hasLegend = game.settings.get(MODULE_ID, SETTINGS.mapLegend);
     return {
         legend: hasLegend ? {
             title: scene.name, heading: game.i18n.localize("BORDERLANDS.Legend"),
@@ -62,8 +61,8 @@ async function upload(blob, name) {
  * Paints the map and uploads it. Throws if any step is not possible.
  * @returns {Promise<{src: string, width: number, hasLegend: boolean}>} the address of the picture, and its width in the scene
  */
-export async function createMapImage(scene, { grid, rivers, cliffs }) {
-    const picture = pictureOf(scene, { grid, rivers, cliffs });
+export async function createMapImage(scene, map) {
+    const picture = pictureOf(scene, map);
     const images = new Map(await Promise.all(requiredTiles(picture).map(loadTile)));
     if (picture.legend) await loadLegendFont();
 

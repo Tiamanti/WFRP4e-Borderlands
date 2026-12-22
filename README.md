@@ -2,7 +2,7 @@
 
 A [Foundry VTT](https://foundryvtt.com) module for the [Warhammer Fantasy Roleplay 4th Edition](https://github.com/moo-man/WFRP4e-FoundryVTT) system that automates Borderlands region generation from the *Renegade Crowns* sourcebook.
 
-Click **Create Borderland** in the Scenes tab, or run `/borderlands`, to open the region generator and step through:
+Click **Create Borderland** in the Scenes tab and fill in the details, or run `/borderlands`, to open the region generator and step through:
 
 1. Geography
 2. Ancient Ruins

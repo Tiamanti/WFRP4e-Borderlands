@@ -8,9 +8,9 @@ the `/borderlands` command (`Hooks.once("setup")`), and adds the Scenes tab butt
 
 ## src/settings.mjs
 
-`MODULE_ID`, `SETTINGS` (key names), `registerSettings` — 6 world-scope settings: `mapStyle`
+`MODULE_ID`, `SETTINGS` (key names), `regionSetting` (a region's own choice, else the setting), `registerSettings` — 6 world-scope settings: `mapStyle`
 (String, `"illustrated"`/`"colored"`, default `"illustrated"`, read by `generateGeography`),
-`mapLegend` (Boolean, default `true`, read by `geography-image.mjs`),
+`mapLegend` (Boolean, default `true`, read by `generateGeography`),
 `defaultMapSize` (String, "WxH", default `"20x20"` — read by `borderlands-command.mjs` as
 `parseMapSize`'s fallback when no `mapSize=WxH` arg is given), `banLargeRegions` (Boolean,
 default `false`) and `defaultGridShape` (String, `"square"`/`"hex"` with a `choices` dropdown,
@@ -37,7 +37,8 @@ parameter into the pure roll functions below it, so those stay unit-testable wit
 |------|---------|---------|
 | `borderlands-wizard.mjs` | `BorderlandsWizard` (default) | ApplicationV2 wizard stepping through the six phases in `REGION_PHASES`; every phase (including Geography, since the redesign) runs through the generic one-shot `runPhase` flow — Hazards is the only remaining special case, prompting `promptLairStyle()` first |
 | `lair-style-dialog.mjs` | `promptLairStyle` | `DialogV2` Few/Moderate/Many prompt for Table 4-1's GM-chosen campaign style — resolves to `"few"`/`"moderate"`/`"many"`, or `undefined` if dismissed |
-| `scenes-button.mjs` | `addCreateBorderlandButton` | Adds "Create Borderland" to the Scenes tab, which opens the wizard like `/borderlands` without args |
+| `scenes-button.mjs` | `addCreateBorderlandButton` | Adds "Create Borderland" to the Scenes tab, which opens the wizard after `promptRegionDetails` |
+| `region-details-dialog.mjs` | `promptRegionDetails` | `DialogV2` form (`templates/apps/region-details.hbs`) for the name, size and options of a new region, prefilled from the settings. `null` if closed. Field names of the options are setting keys |
 
 ## src/generation/
 
@@ -59,7 +60,7 @@ Orchestration and one module per SPECS.md process. All six phases are implemente
 | `geography-journal.mjs` | `createGeographyJournal`, `collectFeatureDescriptions` | Creates "`<Map Name>` - Geography" (a placement-count summary, then one paragraph per unique terrain/river/special feature rolled, using its book description) once `generateGeography` finishes |
 | `journal-folder.mjs` | `getOrCreateJournalFolder` | Creates/reuses the shared "`<Map Name>`" JournalEntry folder every phase's journals get filed into (`region.journalFolderId`) |
 | `journal-pages.mjs` | `createJournalPages` | Adds journal pages in a fixed order. Foundry may store and return documents created together in another order, so never match them to their data by index |
-| `map-size.mjs` | `parseMapSize`, `DEFAULT_MAP_SIZE` | Parses the `/borderlands` command's `mapSize=WxH` arg, defaulting to 20x20 |
+| `map-size.mjs` | `parseMapSize`, `getDefaultMapSize`, `DEFAULT_MAP_SIZE` | Parses the `/borderlands` command's `mapSize=WxH` arg, defaulting to 20x20 |
 | `ruins.mjs` | `generateAncientRuins`, `rollAncientRuins`, `rollOriginalPurpose`, `rollSuggestedAge`, `pickRandomCell` | ANCIENT RUINS PROCESS rolls (Tables 1-3..1-8). `generateAncientRuins` is the `runPhase`-compatible orchestrator (throws if Geography hasn't created a scene yet); the rest are pure and unit-tested |
 | `ruins-scene.mjs` | `createRuinsJournal`, `placeRuinNotes` | Creates/appends to "`<Map Name>` - Ancient Ruins" (one page per ruin) and pins a scene `Note` per ruin, deep-linked to its page and centered on its cell — real hex center via `scene.grid.getCenterPoint` on a hex Scene, same `scene.grid.isHexagonal` branch as `geography-scene.mjs`; `ruins.mjs`'s own cell picking stays grid-shape-agnostic — isolated from the pure logic above so that stays unit-testable |
 | `ruins-chat.mjs` | `postRuinsSummary` | Posts the newly-generated ruins (type/menace/purpose/reason/age/cell per ruin) to chat as a GM-only ("selfroll") message |
@@ -126,6 +127,7 @@ are built as static HTML strings in `geography-journal.mjs`/`ruins-scene.mjs`/
 {
     journalFolderId: null,
     actorFolderId: null,
+    options: {}, // from the Create Borderland form, keys as in SETTINGS
     geography: { sceneId: null, sceneName: "Borderlands", mapSize: { width: 20, height: 20 }, journalId: null, log: [] },
     ruins: { journalId: null, entries: [] },
     princes: { entries: [] },
@@ -135,7 +137,7 @@ are built as static HTML strings in `geography-journal.mjs`/`ruins-scene.mjs`/
 }
 ```
 
-`createRegion({ sceneName, mapSize })` accepts overrides — this is how the `/borderlands`
+`createRegion({ sceneName, mapSize, options })` accepts overrides — this is how the `/borderlands`
 command's optional `sceneName`/`mapSize=WxH` args reach the generated Scene.
 `region.geography.log` accumulates one entry per roll (`{ roll, bonus, total, type, ... }`,
 Table 1-1's own shape — no `cells`, since placement is a separate step from rolling in the

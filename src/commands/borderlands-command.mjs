@@ -1,6 +1,5 @@
 import BorderlandsWizard from "../apps/borderlands-wizard.mjs";
-import { parseMapSize, DEFAULT_MAP_SIZE } from "../generation/map-size.mjs";
-import { MODULE_ID, SETTINGS } from "../settings.mjs";
+import { getDefaultMapSize, parseMapSize } from "../generation/map-size.mjs";
 
 /**
  * Splits "My Region mapSize=15x15" into its parts. The system's own parser ends the name at the first space.
@@ -32,13 +31,8 @@ export async function handleBorderlandsCommand(sceneName, mapSize) {
         return;
     }
 
-    // The "Default Map Size" setting is itself just a "WxH" string, parsed the same way as
-    // the command's own arg — an invalid setting value (shouldn't happen, since the setting
-    // never accepts anything else) falls back to the hardcoded 20x20 constant.
-    const defaultMapSize = parseMapSize(game.settings.get(MODULE_ID, SETTINGS.defaultMapSize), DEFAULT_MAP_SIZE);
-
     new BorderlandsWizard({
         sceneName: sceneName || "Borderlands",
-        mapSize: parseMapSize(mapSize, defaultMapSize),
+        mapSize: parseMapSize(mapSize, getDefaultMapSize()),
     }).render(true);
 }

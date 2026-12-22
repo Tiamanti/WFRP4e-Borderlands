@@ -90,7 +90,9 @@ above.
 `Hooks.once("setup")` registers `/borderlands` via `game.wfrp4e.commands.add` →
 `commands/borderlands-command.mjs#handleBorderlandsCommand` (GM check) → opens
 `apps/borderlands-wizard.mjs#BorderlandsWizard`. `renderSceneDirectory` adds the
-"Create Borderland" button (`apps/scenes-button.mjs`), which calls the same handler without args.
+"Create Borderland" button (`apps/scenes-button.mjs`), which asks for the
+name, size and options first (`apps/region-details-dialog.mjs`). Those options win over the module settings for that region:
+phases read them with `settings.mjs#regionSetting(region, key)`, never `game.settings.get`.
 
 ## Docs
 

@@ -1,0 +1,47 @@
+<div class="form-group">
+    <label for="borderlands-name">{{localize "BORDERLANDS.RegionDetails.Name"}}</label>
+    <div class="form-fields">
+        <input type="text" id="borderlands-name" name="sceneName" placeholder="Borderlands" autofocus>
+    </div>
+</div>
+<div class="form-group slim">
+    <label>{{localize "BORDERLANDS.RegionDetails.Size"}}</label>
+    <div class="form-fields">
+        <label for="borderlands-width">{{localize "BORDERLANDS.RegionDetails.Width"}}</label>
+        <input type="number" id="borderlands-width" name="width" value="{{width}}" min="5" max="100" step="1" required>
+        <label for="borderlands-height">{{localize "BORDERLANDS.RegionDetails.Height"}}</label>
+        <input type="number" id="borderlands-height" name="height" value="{{height}}" min="5" max="100" step="1" required>
+    </div>
+    <p class="hint">{{localize "BORDERLANDS.RegionDetails.SizeHint"}}</p>
+</div>
+<div class="form-group">
+    <label for="borderlands-grid-shape">{{localize "BORDERLANDS.RegionDetails.GridShape"}}</label>
+    <div class="form-fields">
+        <select id="borderlands-grid-shape" name="defaultGridShape">{{selectOptions gridShapes selected=gridShape localize=true}}</select>
+    </div>
+</div>
+<div class="form-group">
+    <label for="borderlands-map-style">{{localize "BORDERLANDS.Settings.MapStyle.Name"}}</label>
+    <div class="form-fields">
+        <select id="borderlands-map-style" name="mapStyle">{{selectOptions mapStyles selected=mapStyle localize=true}}</select>
+    </div>
+</div>
+<div class="form-group">
+    <label for="borderlands-map-legend">{{localize "BORDERLANDS.Settings.MapLegend.Name"}}</label>
+    <div class="form-fields">
+        <input type="checkbox" id="borderlands-map-legend" name="mapLegend" {{checked mapLegend}}>
+    </div>
+</div>
+<div class="form-group">
+    <label for="borderlands-ban-large">{{localize "BORDERLANDS.RegionDetails.BanLargeRegions"}}</label>
+    <div class="form-fields">
+        <input type="checkbox" id="borderlands-ban-large" name="banLargeRegions" {{checked banLargeRegions}}>
+    </div>
+    <p class="hint">{{localize "BORDERLANDS.RegionDetails.BanLargeRegionsHint"}}</p>
+</div>
+<div class="form-group">
+    <label for="borderlands-generate-names">{{localize "BORDERLANDS.RegionDetails.GenerateNames"}}</label>
+    <div class="form-fields">
+        <input type="checkbox" id="borderlands-generate-names" name="generateNames" {{checked generateNames}}>
+    </div>
+</div>

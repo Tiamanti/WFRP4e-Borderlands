@@ -9,6 +9,11 @@ export const SETTINGS = {
     mapLegend: "mapLegend",
 };
 
+/** The value chosen for this region when it was created, otherwise the module setting. */
+export function regionSetting(region, key) {
+    return region.options[key] ?? game.settings.get(MODULE_ID, key);
+}
+
 export function registerSettings() {
     game.settings.register(MODULE_ID, SETTINGS.defaultMapSize, {
         name: "BORDERLANDS.Settings.DefaultMapSize.Name",

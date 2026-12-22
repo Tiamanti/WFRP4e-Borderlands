@@ -1,4 +1,10 @@
-import { handleBorderlandsCommand } from "../commands/borderlands-command.mjs";
+import BorderlandsWizard from "./borderlands-wizard.mjs";
+import { promptRegionDetails } from "./region-details-dialog.mjs";
+
+async function createBorderland() {
+    const details = await promptRegionDetails();
+    if (details) new BorderlandsWizard(details).render(true);
+}
 
 /** Adds "Create Borderland" below the Scenes tab's own buttons. Only GMs have a Scenes tab. */
 export function addCreateBorderlandButton(app, html) {
@@ -9,7 +15,7 @@ export function addCreateBorderlandButton(app, html) {
     button.type = "button";
     button.className = "create-borderland";
     button.innerHTML = `<i class="fa-solid fa-map" inert></i> <span>${game.i18n.localize("BORDERLANDS.CreateBorderland")}</span>`;
-    button.addEventListener("click", () => handleBorderlandsCommand());
+    button.addEventListener("click", createBorderland);
 
     const row = document.createElement("div");
     row.className = "action-buttons flexrow";

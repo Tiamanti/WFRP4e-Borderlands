@@ -18,7 +18,7 @@ import { createGeographyScene, labelFeatures, paintGrid, paintHexBorderFillers, 
 import { clearMapImage, createMapImage, showMapImage } from "./geography-image.mjs";
 import { createGeographyJournal } from "./geography-journal.mjs";
 import { postGeographySummary } from "./geography-chat.mjs";
-import { MODULE_ID, SETTINGS } from "../settings.mjs";
+import { SETTINGS, regionSetting } from "../settings.mjs";
 
 /**
  * "Ban Large Geography Regions" setting: on a map under 500 squares, Table 1-1 results of
@@ -137,14 +137,14 @@ async function illustrate(scene, map) {
  */
 export async function generateGeography(region) {
     const { width, height } = region.geography.mapSize;
-    const banLargeRegions = game.settings.get(MODULE_ID, SETTINGS.banLargeRegions);
+    const banLargeRegions = regionSetting(region, SETTINGS.banLargeRegions);
     // Read from the setting only on this region's first Geography run (no scene yet) — a
     // re-run reuses whatever gridShape that first run stored, even if the world setting
     // changes later, same as mapSize already behaves. `createRegion`'s own "square" default is
     // just an unset placeholder, not a prior run's real choice.
     const gridShape = region.geography.sceneId
         ? region.geography.gridShape
-        : game.settings.get(MODULE_ID, SETTINGS.defaultGridShape);
+        : regionSetting(region, SETTINGS.defaultGridShape);
 
     const { log } = await rollGeographyBatch({ width, height, banLargeRegions });
     const terrainRolls = log.filter(entry => entry.type === "terrain");
@@ -158,8 +158,8 @@ export async function generateGeography(region) {
     const { cliffs } = await placeSpecialFeatures(remainingSpecialRolls, grid, regions, rivers);
 
     const scene = await createGeographyScene(region, { width, height, gridShape });
-    const isIllustrated = game.settings.get(MODULE_ID, SETTINGS.mapStyle) === "illustrated";
-    if (!isIllustrated || !await illustrate(scene, { grid, rivers, cliffs })) {
+    const isIllustrated = regionSetting(region, SETTINGS.mapStyle) === "illustrated";
+    if (!isIllustrated || !await illustrate(scene, { grid, rivers, cliffs, hasLegend: regionSetting(region, SETTINGS.mapLegend) })) {
         await paintGrid(scene, grid);
         // Which color each of a hex grid's blank boundary slivers should be (no-op, `[]`, on a
         // square grid; see geography-border.mjs).

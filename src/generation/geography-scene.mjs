@@ -44,6 +44,9 @@ function hexPixelExtent(grid, width, height) {
     return { width: maxX, height: maxY };
 }
 
+/** "Each square represents an area of the Border Princes, four miles on a side." */
+const CELL_DISTANCE = { distance: 4, units: "mi" };
+
 /** Foundry's own default. */
 const GRID_ALPHA = 0.2;
 
@@ -80,13 +83,15 @@ export async function createGeographyScene(region, { width = 20, height = 20, gr
         // Undoes what the legend of an illustrated map changed (geography-image.mjs#showMapImage).
         const mapWidth = Math.round(existing.grid.isHexagonal ? hexPixelExtent(existing.grid, width, height).width : width * existing.grid.size);
         if (existing.width > mapWidth) await existing.update({ width: mapWidth, "grid.alpha": existing.grid.alpha || GRID_ALPHA });
+        // Scenes made before the module set a distance.
+        if (existing.grid.units === game.system.grid.units) await existing.update({ grid: CELL_DISTANCE });
         await canvasIdle();
         return existing;
     }
 
     const scene = await Scene.create({
         name: region.geography.sceneName ?? "Borderlands",
-        grid: { type: gridShape === "hex" ? CONST.GRID_TYPES.HEXODDR : CONST.GRID_TYPES.SQUARE, size: gridSize },
+        grid: { type: gridShape === "hex" ? CONST.GRID_TYPES.HEXODDR : CONST.GRID_TYPES.SQUARE, size: gridSize, ...CELL_DISTANCE },
         width: width * gridSize,
         height: height * gridSize,
         // Foundry's default 0.25 padding inflates the scene well past the generated grid,

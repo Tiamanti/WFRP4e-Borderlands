@@ -13,7 +13,7 @@ import {
 import { createSettlementsJournal } from "./settlements-journal.mjs";
 import { postSettlementsSummary } from "./settlements-chat.mjs";
 import { rollNamingStyleForRace, rollSettlementName } from "./names.mjs";
-import { MODULE_ID, SETTINGS } from "../settings.mjs";
+import { SETTINGS, regionSetting } from "../settings.mjs";
 
 /** Table 3-2 step 1: whether the principality has a town at all ("if the result is over 100"). Never called for the uncontrolled area — "there are no towns between principalities." */
 export async function rollTownCheck(principalitySize) {
@@ -211,7 +211,7 @@ export async function generateSettlements(region) {
         throw new Error("Run the Princes phase first — Settlements are generated per principality.");
     }
 
-    const generateNames = game.settings.get(MODULE_ID, SETTINGS.generateNames);
+    const generateNames = regionSetting(region, SETTINGS.generateNames);
 
     const newSettlements = [];
     for (const prince of region.princes.entries) {

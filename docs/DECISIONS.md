@@ -381,6 +381,11 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
   no-op, since the cells were never the problem; replaced entirely by the sliver-filling
   approach above.
 
+## Scene distance
+
+- "Each square represents an area of the Border Princes, four miles on a side", so a cell is 4 mi, and a hex the same. A
+  re-run also corrects scenes that still use the system's unit (yards), but keeps any other unit the GM chose.
+
 ## Illustrated maps
 
 - **Tiles overlap instead of being cut to the cell.** An image is 2 x 2 cells large with the cell in the middle. Small
@@ -516,6 +521,8 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
 
 ## Settings
 
+- **The Create Borderland form does not change the settings.** Its choices are stored in `region.options` and stay for the
+  life of that region, so changing a setting later only affects regions made with `/borderlands`.
 - **Default Map Size** (`defaultMapSize`, default `"20x20"`) parses with the exact same
   `parseMapSize` helper the `/borderlands` command's own `mapSize=WxH` arg uses, as that
   parser's fallback.

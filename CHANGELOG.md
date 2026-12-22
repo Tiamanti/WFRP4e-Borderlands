@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   brings back the colored cells.
 - **Map legend**: a panel to the right of an illustrated map explains the symbols on it. The scene is wider than the map
   to make room. The Map Legend setting turns it off.
-- **Create Borderland** button in the Scenes tab, which opens the wizard with the default name and map size.
+- **Create Borderland** button in the Scenes tab. It asks for the name, map size, grid shape, map style and other options
+  of the region, with the module settings as defaults, and then opens the wizard.
+- Scenes are measured in miles: every square or hex is 4 miles across.
 - Project scaffold: build tooling (Rollup/vitest), `/borderlands` command, `BorderlandsWizard`
   ApplicationV2 app, and the six-phase generation pipeline matching SPECS.md.
 - **Geography**: Table 1-1/1-2 rolls, redesigned as a single one-shot batch (same trigger as
