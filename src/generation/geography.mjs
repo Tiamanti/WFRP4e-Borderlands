@@ -14,7 +14,8 @@ import { placeTerrainRolls } from "./geography-terrain.mjs";
 import { placeRivers } from "./geography-rivers.mjs";
 import { placeIsolatedMountains, placeSpecialFeatures } from "./geography-features.mjs";
 import { hexBorderFillers } from "./geography-border.mjs";
-import { createGeographyScene, paintGrid, paintHexBorderFillers, paintRivers, paintCliffs } from "./geography-scene.mjs";
+import { createGeographyScene, labelFeatures, paintGrid, paintHexBorderFillers, paintRivers, paintCliffs } from "./geography-scene.mjs";
+import { clearMapImage, createMapImage, showMapImage } from "./geography-image.mjs";
 import { createGeographyJournal } from "./geography-journal.mjs";
 import { postGeographySummary } from "./geography-chat.mjs";
 import { MODULE_ID, SETTINGS } from "../settings.mjs";
@@ -108,6 +109,22 @@ export async function rollGeographyBatch({ width, height, banLargeRegions = fals
     return { log };
 }
 
+/** Paints the map as one background image. Returns false if that fails, so that it can be drawn in colors instead. */
+async function illustrate(scene, map) {
+    ui.notifications.info(game.i18n.localize("BORDERLANDS.PaintingMap"));
+    let image;
+    try {
+        image = await createMapImage(scene, map);
+    } catch (err) {
+        console.error("wfrp4e-borderlands |", err);
+        ui.notifications.warn(game.i18n.localize("BORDERLANDS.MapImageFailed"));
+        return false;
+    }
+    await labelFeatures(scene, map.grid);
+    await showMapImage(scene, image);
+    return true;
+}
+
 /**
  * One-shot Geography orchestrator: rolls the full sequence, places it onto a grid (terrain
  * blobs, then Isolated Mountain — ahead of rivers, so it's honored as high ground rivers
@@ -139,16 +156,18 @@ export async function generateGeography(region) {
     const { rivers } = await placeRivers(riverRolls, grid, regions);
     const remainingSpecialRolls = specialRolls.filter(roll => roll.feature !== "Isolated Mountain");
     const { cliffs } = await placeSpecialFeatures(remainingSpecialRolls, grid, regions, rivers);
-    // Computed last, once every terrain/river/feature roll has landed — which color each of a
-    // hex grid's blank boundary slivers should be (no-op, `[]`, on a square grid; see
-    // geography-border.mjs).
-    const hexFillers = await hexBorderFillers(grid, rivers);
 
     const scene = await createGeographyScene(region, { width, height, gridShape });
-    await paintGrid(scene, grid);
-    await paintHexBorderFillers(scene, grid, hexFillers);
-    await paintRivers(scene, rivers);
-    await paintCliffs(scene, cliffs);
+    const isIllustrated = game.settings.get(MODULE_ID, SETTINGS.mapStyle) === "illustrated";
+    if (!isIllustrated || !await illustrate(scene, { grid, rivers, cliffs })) {
+        await paintGrid(scene, grid);
+        // Which color each of a hex grid's blank boundary slivers should be (no-op, `[]`, on a
+        // square grid; see geography-border.mjs).
+        await paintHexBorderFillers(scene, grid, await hexBorderFillers(grid, rivers));
+        await paintRivers(scene, rivers);
+        await paintCliffs(scene, cliffs);
+        await clearMapImage(scene);
+    }
 
     const journal = await createGeographyJournal(region, log, { regions, rivers, cliffs });
     await postGeographySummary(region, log, regions, rivers, cliffs);

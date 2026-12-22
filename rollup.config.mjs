@@ -31,9 +31,10 @@ export default {
                 { src: "module.json", dest: modulePath },
                 { src: "languages/*", dest: `${modulePath}/languages` },
                 { src: "styles/*", dest: `${modulePath}/styles` },
-                { src: "templates", dest: modulePath }
+                { src: "templates", dest: modulePath },
+                { src: "assets", dest: modulePath }
             ],
-            watch: isProduction ? false : ["languages/**", "styles/**", "module.json", "templates/**"]
+            watch: isProduction ? false : ["languages/**", "styles/**", "module.json", "templates/**", "assets/**"]
         })
     ]
 }

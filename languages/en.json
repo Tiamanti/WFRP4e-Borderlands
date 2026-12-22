@@ -26,5 +26,14 @@
   "BORDERLANDS.Settings.DefaultGridShape.Name": "Default Grid Shape",
   "BORDERLANDS.Settings.DefaultGridShape.Hint": "The Scene grid every new Geography generation paints onto. Hex uses pointy-top, odd-row-offset hexagons.",
   "BORDERLANDS.Settings.DefaultGridShape.Square": "Square",
-  "BORDERLANDS.Settings.DefaultGridShape.Hex": "Hex"
+  "BORDERLANDS.Settings.DefaultGridShape.Hex": "Hex",
+  "BORDERLANDS.Settings.MapStyle.Name": "Map Style",
+  "BORDERLANDS.Settings.MapStyle.Hint": "Illustrated maps are painted as one background image, saved in the world's folder. Colored maps have an editable, labelled drawing for every cell.",
+  "BORDERLANDS.Settings.MapStyle.Illustrated": "Illustrated",
+  "BORDERLANDS.Settings.MapStyle.Colored": "Colored cells",
+  "BORDERLANDS.Settings.MapLegend.Name": "Map Legend",
+  "BORDERLANDS.Settings.MapLegend.Hint": "Illustrated maps get a panel on the right that explains the symbols on the map. The scene is wider than the map then.",
+  "BORDERLANDS.Legend": "Legend",
+  "BORDERLANDS.PaintingMap": "Painting the map…",
+  "BORDERLANDS.MapImageFailed": "The map image could not be made, so the map uses colored cells instead. See the console (F12) for the reason."
 }

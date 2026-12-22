@@ -44,6 +44,18 @@ function hexPixelExtent(grid, width, height) {
     return { width: maxX, height: maxY };
 }
 
+/** Foundry's own default. */
+const GRID_ALPHA = 0.2;
+
+/**
+ * Waits until the canvas has finished drawing a scene. Foundry shows the text of a drawing twice if the drawing is
+ * created while the canvas is still busy.
+ */
+async function canvasIdle() {
+    const timeout = Date.now() + 15_000;
+    while (canvas?.loading && Date.now() < timeout) await new Promise(resolve => setTimeout(resolve, 20));
+}
+
 /**
  * Creates the Scene Geography paints onto (20x20 grid by default), with Global Illumination
  * enabled. `gridShape` ("square" default, or "hex" — pointy-top, odd-row offset, Foundry's
@@ -65,6 +77,10 @@ export async function createGeographyScene(region, { width = 20, height = 20, gr
     if (existing) {
         const drawingIds = existing.drawings.map(d => d.id);
         if (drawingIds.length > 0) await existing.deleteEmbeddedDocuments("Drawing", drawingIds);
+        // Undoes what the legend of an illustrated map changed (geography-image.mjs#showMapImage).
+        const mapWidth = Math.round(existing.grid.isHexagonal ? hexPixelExtent(existing.grid, width, height).width : width * existing.grid.size);
+        if (existing.width > mapWidth) await existing.update({ width: mapWidth, "grid.alpha": existing.grid.alpha || GRID_ALPHA });
+        await canvasIdle();
         return existing;
     }
 
@@ -90,6 +106,7 @@ export async function createGeographyScene(region, { width = 20, height = 20, gr
         const extent = hexPixelExtent(scene.grid, width, height);
         await scene.update({ width: extent.width, height: extent.height });
     }
+    await canvasIdle();
     return scene;
 }
 
@@ -309,12 +326,17 @@ function hexRiverPoint(grid) {
     };
 }
 
-/** One freehand polygon Drawing per river path — drawn through each cell's *center* (real hex center on a hex Scene, see `hexRiverPoint`), river.path being a list of (fractional, at a border exit) cell coordinates. */
-export async function paintRivers(scene, rivers) {
+/** Converts a point of a river path to scene pixels. */
+export function riverPoint(scene) {
     const gridSize = scene.grid.size;
-    const toPixel = scene.grid.isHexagonal
+    return scene.grid.isHexagonal
         ? hexRiverPoint(scene.grid)
         : p => ({ x: p.x * gridSize + gridSize / 2, y: p.y * gridSize + gridSize / 2 });
+}
+
+/** One freehand polygon Drawing per river path — drawn through each cell's *center* (real hex center on a hex Scene, see `hexRiverPoint`), river.path being a list of (fractional, at a border exit) cell coordinates. */
+export async function paintRivers(scene, rivers) {
+    const toPixel = riverPoint(scene);
     const drawings = rivers
         .filter(river => river.path.length > 1)
         .map(river => {
@@ -335,7 +357,7 @@ export async function paintRivers(scene, rivers) {
 }
 
 /**
- * One freehand polygon Drawing per cliff boundary segment. Square: drawn through each point
+ * Converts a corner of a cliff path to scene pixels. Square: drawn through each point
  * *as-is* (no cell-centering), since `geography-features.mjs`'s `sharedEdgeCorners` already
  * returns exact grid-line corner coordinates, not cell coordinates. Hex: each point is a
  * `{hexes: [cube, cube, cube]}` topological corner (see `sharedEdgeCorners`'s hex branch) —
@@ -346,9 +368,9 @@ export async function paintRivers(scene, rivers) {
  * `hexColumnOf` before asking the live grid for its point, keeping this on the same Foundry
  * columns every other hex painter uses.
  */
-export async function paintCliffs(scene, cliffs) {
+export function cliffPoint(scene) {
     const gridSize = scene.grid.size;
-    const toPixel = scene.grid.isHexagonal
+    return scene.grid.isHexagonal
         ? corner => {
             const points = corner.hexes.map(cube => {
                 const offset = cubeToOffset(cube);
@@ -361,6 +383,11 @@ export async function paintCliffs(scene, cliffs) {
             };
         }
         : p => ({ x: p.x * gridSize, y: p.y * gridSize });
+}
+
+/** One freehand polygon Drawing per cliff boundary segment. */
+export async function paintCliffs(scene, cliffs) {
+    const toPixel = cliffPoint(scene);
     const drawings = cliffs
         .filter(cliff => cliff.path.length > 1)
         .map(cliff => {
@@ -373,6 +400,25 @@ export async function paintCliffs(scene, cliffs) {
                 flags: { "wfrp4e-borderlands": { feature: "Cliff" } },
             };
         });
+    if (drawings.length === 0) return [];
+    return scene.createEmbeddedDocuments("Drawing", drawings);
+}
+
+/** Names the special features on an illustrated map. Terrain needs no labels there. */
+export async function labelFeatures(scene, grid) {
+    const { size, isHexagonal } = scene.grid;
+    const width = size * 1.6, height = size * 0.3;
+    const drawings = [...grid.cells].filter(([, cell]) => cell.kind === "special").map(([key, cell]) => {
+        const [x, y] = key.split(",").map(Number);
+        const center = scene.grid.getCenterPoint({ i: y, j: isHexagonal ? hexColumnOf(x, y) : x });
+        return {
+            x: center.x - width / 2, y: center.y + size * 0.36,
+            shape: { type: "r", width, height },
+            text: cell.label ?? cell.terrain, fontSize: 14, textColor: "#2b2118",
+            strokeWidth: 0, fillType: CONST.DRAWING_FILL_TYPES.NONE,
+            flags: { "wfrp4e-borderlands": { terrain: cell.terrain, vegetation: null } },
+        };
+    });
     if (drawings.length === 0) return [];
     return scene.createEmbeddedDocuments("Drawing", drawings);
 }

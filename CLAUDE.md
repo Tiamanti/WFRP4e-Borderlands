@@ -9,6 +9,8 @@ npm run build    # rollup --watch → foundry-path.js target
 npm run release  # production bundle
 npm test         # vitest unit tests (Node, stubs in tests/setup.mjs)
 npm run test:e2e # vitest, headless: real Foundry server + client on a simulated DOM
+npm run test:e2e:browser # playwright: the illustrated map, which needs a canvas
+npm run tiles    # redraw assets/tiles from tools/tiles/art.mjs
 ```
 
 ## Status
@@ -31,12 +33,17 @@ the "why" behind every non-obvious call below, and `PLAN.md` for the full narrat
 | 5. Settlements | 3-1..3-7 | Generic one-shot `runPhase` | One page per prince plus one for the uncontrolled area in `"<Map Name> - Settlements"`, sorted largest-population-first; no scene placement |
 | 6. Hazards | 4-1..4-12 | GM-chosen lair count (Few/Moderate/Many, `DialogV2`) before the generic one-shot `runPhase` | One page **per lair** (no owner to key by) in `"<Map Name> - Hazards"`; no scene placement |
 
+With the **Map Style** setting on "illustrated" (default), Geography does not draw cells, rivers and cliffs as
+`Drawing`s. It paints them into one background image and only labels the special features. "colored" is the output
+described in the table, and the fallback when painting or uploading fails. The **Map Legend** setting (default on) adds
+a legend to the right of the map, inside the same image. See "Illustrated maps" in `docs/DECISIONS.md`.
+
 See `SPECS.md` for the rules process and table page references, and `DEVELOPMENT.md`'s
 "Extending the module" section for the conventions to follow when changing any of this.
 
 ## Settings
 
-4 world-scope settings (`src/settings.mjs`, registered `Hooks.once("init")`): **Default Map
+6 world-scope settings (`src/settings.mjs`, registered `Hooks.once("init")`): **Default Map
 Size** (`defaultMapSize`, String "WxH", default `"20x20"` — `/borderlands`'s fallback when no
 `mapSize=WxH` arg is given). **Ban Large Geography Regions** (`banLargeRegions`, Boolean,
 default `false` — rerolls Table 1-1 results of 81-99 on maps under 500 squares, 91-99 on
@@ -49,7 +56,9 @@ shape even if the setting changes later — see `docs/DECISIONS.md`'s "Hex grid 
 Appendix I's naming tables (`tables/names.mjs`), biased 50% toward the owning prince's
 race-mapped cultural style, 10% each toward the other 5; the uncontrolled area's settlements
 bias toward Flavourful, the "native" style. Princes deliberately do **not** get a generated
-personal name — left to the GM, per direction).
+personal name — left to the GM, per direction). **Map Style** (`mapStyle`, String `"illustrated"`/`"colored"`,
+default `"illustrated"`) and **Map Legend** (`mapLegend`, Boolean, default `true`, illustrated maps only) are described
+above.
 
 ## Invariants
 

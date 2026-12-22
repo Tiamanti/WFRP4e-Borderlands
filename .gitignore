@@ -11,6 +11,7 @@ Renegade Crowns.pdf
 docs/RENEGADE-CROWNS-TEXT.txt
 Conversion_Rules.pdf
 docs/CONVERSION-RULES-TEXT.txt
+docs/*.jpg
 
 # End-to-end tests: licence, Foundry itself and paid content.
 .env

@@ -11,12 +11,21 @@ Click **Create Borderland** in the Scenes tab, or run `/borderlands`, to open th
 5. Settlements
 6. Monsters & Hazards
 
+## Map style
+
+Geography paints the region as one illustrated background image, saved in `worlds/<world>/borderlands/`. To get an
+editable, labelled drawing per cell instead, set **Map Style** to "Colored cells" in the module settings.
+
+A legend to the right of the map explains its symbols. It is part of the image, and the scene is that much wider than
+the map. **Map Legend** turns it off. Changes to these settings apply the next time you run Geography.
+
+The terrain tiles in `assets/tiles/` are original art, drawn by `tools/tiles/`.
+
 ## Status
 
 All six phases are implemented: Geography, Ancient Ruins, Princes, Relationships,
-Settlements, and Monsters & Hazards. Three world-scope settings (default map size, banning
-oversized geography regions, and generating Appendix I place names for settlements) are also
-in. See `CLAUDE.md` for a phase-by-phase summary, `docs/SOURCE-MAP.md` for the full source
+Settlements, and Monsters & Hazards. World-scope settings cover the map style, default map size and grid shape, banning oversized geography regions, and
+generating Appendix I place names for settlements. See `CLAUDE.md` for a phase-by-phase summary, `docs/SOURCE-MAP.md` for the full source
 map, and `PLAN.md`/`docs/DECISIONS.md` for the design rationale behind each phase.
 
 ## Requirements

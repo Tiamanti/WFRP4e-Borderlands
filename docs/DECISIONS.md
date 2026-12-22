@@ -381,6 +381,33 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
   no-op, since the cells were never the problem; replaced entirely by the sliver-filling
   approach above.
 
+## Illustrated maps
+
+- **Tiles overlap instead of being cut to the cell.** An image is 2 x 2 cells large with the cell in the middle. Small
+  marks (trees, tufts) sit on a lattice that continues in the neighbouring cells, and slopes reach over the edge. This is
+  what hides the borders between cells. Tiles are painted row by row, so whatever is further down hides what is behind it.
+- **Separate tiles for hex and square**, because the lattice has to fit the spacing of the rows.
+- **The tiles are drawn by code** (`tools/tiles/art.mjs`) and committed as WebP. Any of them can be replaced by hand-made
+  art of the same size, but `npm run tiles` overwrites them. The reference maps in `docs/*.jpg` are copyrighted: they
+  only guide the style, and must not be committed or used as a source of images.
+- **Ground color is not part of the tiles.** It is painted below them at a tiny resolution and enlarged, so that it
+  blends between cells.
+- **A ring of cells outside the map** repeats the edge cells, so that the art reaches the edge. The colored style needs
+  `geography-border.mjs` for that.
+- **Special features remember the land below them** (`cell.base`), for the ground color.
+- **The background is set after the labels are created.** Changing it redraws the canvas, and Foundry shows the text of a
+  drawing twice when the drawing is created during a redraw. `canvasIdle` covers the redraw of a new scene.
+- **One file per scene**, replaced on a re-run, as modules cannot delete files. The time in the address makes clients load
+  the new picture.
+- **Twice the scene's resolution, at most 8192 pixels per side**, which is the texture limit of many graphics cards.
+- **Randomness is seeded** instead of using `Roll`: it only affects looks.
+- **The legend is part of the image, on the right, and the scene is made wider for it.** Everything on the map keeps its
+  coordinates that way. Scene padding was the alternative, but it adds space on all sides, moves the origin and cannot
+  show a picture. `createGeographyScene` undoes the width at the start of a re-run.
+- **With a legend, the grid lines are painted into the image** and the scene's own grid is made transparent, as Foundry
+  would draw it across the legend too.
+- **The legend only lists what is on the map**, and gets more columns instead of smaller text when the map is low.
+
 ## Ancient Ruins
 
 - One-shot batch generation via the generic `runPhase` flow — no per-step GM decision the

@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Illustrated maps**: Geography paints the region as one background image in the style of an engraved map, with
+  overlapping terrain tiles, rivers and cliffs. It is saved as WebP in the world's folder. The new Map Style setting
+  brings back the colored cells.
+- **Map legend**: a panel to the right of an illustrated map explains the symbols on it. The scene is wider than the map
+  to make room. The Map Legend setting turns it off.
 - **Create Borderland** button in the Scenes tab, which opens the wizard with the default name and map size.
 - Project scaffold: build tooling (Rollup/vitest), `/borderlands` command, `BorderlandsWizard`
   ApplicationV2 app, and the six-phase generation pipeline matching SPECS.md.

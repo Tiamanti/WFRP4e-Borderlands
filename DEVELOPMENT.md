@@ -50,7 +50,19 @@ The wizard and every document it creates, in a real Foundry on a simulated DOM. 
 npm run test:e2e                               # run all
 npm run test:e2e -- princes                    # one file
 npm run test:e2e:watch                         # watch mode, restart after changing the module
+npm run test:e2e:browser                       # illustrated maps, in Chromium
 ```
+
+## Terrain tiles
+
+`assets/tiles/` is drawn by `tools/tiles/art.mjs`. After changing it, or the colors in `src/tables/tiles.mjs`:
+
+```bash
+npm run tiles                                  # draw all tiles again
+node tools/tiles/preview.mjs out.webp hex 20 20 # paint a random region without Foundry
+```
+
+Both need Chromium once: `npx playwright install chromium`.
 
 ## Project layout
 
@@ -70,6 +82,7 @@ src/
     region.mjs                # REGION_PHASES registry, region data shape, runPhase()
     geography.mjs  geography-grid.mjs  geography-scene.mjs
     geography-journal.mjs  geography-chat.mjs
+    geography-image.mjs       # illustrated map: painting, upload, scene background
     ruins.mjs  ruins-scene.mjs  ruins-chat.mjs
     princes.mjs  princes-actor.mjs  princes-chat.mjs
     relationships.mjs  relationships-journal.mjs  relationships-chat.mjs
@@ -84,6 +97,7 @@ src/
                                # *-scene/-journal/-actor/-chat.mjs Foundry-effects files
                                # (Scene/JournalEntry/Actor/ChatMessage creation — covered
                                # by tests/e2e, see "Extending the module" below)
+  illustration/               # paints illustrated maps on a canvas, without Foundry
   tables/
     geography.mjs  ruins.mjs  princes.mjs  relationships.mjs
     settlements.mjs  hazards.mjs  names.mjs  race-conversion.mjs

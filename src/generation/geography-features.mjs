@@ -18,8 +18,11 @@ function terrainAt(grid, x, y) {
     return grid.cells.get(cellKey(x, y))?.terrain;
 }
 
+/** `base` keeps the land the feature was placed on, for the ground of the illustrated map. */
 function overwriteCell(grid, x, y, feature, { label = null } = {}) {
-    grid.cells.set(cellKey(x, y), { kind: "special", terrain: feature, vegetation: null, regionId: null, label });
+    const prior = grid.cells.get(cellKey(x, y));
+    const base = prior?.kind === "special" ? prior.base : prior && { terrain: prior.terrain, vegetation: prior.vegetation };
+    grid.cells.set(cellKey(x, y), { kind: "special", terrain: feature, vegetation: null, regionId: null, label, base });
 }
 
 /** Every cell any already-placed river has claimed, as `"x,y"` keys — threaded into a brand-new fallback river's walk so it routes around rivers that already exist. */

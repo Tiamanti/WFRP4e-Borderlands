@@ -5,6 +5,8 @@ export const SETTINGS = {
     banLargeRegions: "banLargeRegions",
     generateNames: "generateNames",
     defaultGridShape: "defaultGridShape",
+    mapStyle: "mapStyle",
+    mapLegend: "mapLegend",
 };
 
 export function registerSettings() {
@@ -46,5 +48,27 @@ export function registerSettings() {
             hex: "BORDERLANDS.Settings.DefaultGridShape.Hex",
         },
         default: "square",
+    });
+
+    game.settings.register(MODULE_ID, SETTINGS.mapStyle, {
+        name: "BORDERLANDS.Settings.MapStyle.Name",
+        hint: "BORDERLANDS.Settings.MapStyle.Hint",
+        scope: "world",
+        config: true,
+        type: String,
+        choices: {
+            illustrated: "BORDERLANDS.Settings.MapStyle.Illustrated",
+            colored: "BORDERLANDS.Settings.MapStyle.Colored",
+        },
+        default: "illustrated",
+    });
+
+    game.settings.register(MODULE_ID, SETTINGS.mapLegend, {
+        name: "BORDERLANDS.Settings.MapLegend.Name",
+        hint: "BORDERLANDS.Settings.MapLegend.Hint",
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: true,
     });
 }
