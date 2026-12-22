@@ -22,6 +22,7 @@ The first run downloads everything and builds the world, which takes a few minut
 | `full-region.test.mjs` | All six phases in a row |
 | `*.test.mjs` | One file per phase, and one for opening the wizard |
 
+- The simulated DOM cannot paint, so these tests use the "Colored cells" map style. `tests/browser` covers illustrated maps in Chromium: `npm run test:e2e:browser`, after `npx playwright install chromium`.
 - `runPhase(fw, id, { dice })` forces the first rolls of a phase. The rest stay random, so assert only what is true for every region.
 - `test.fails` marks a known bug: it passes while the bug exists and fails once it is fixed. Then turn it into a normal `test`.
 - Foundry may store documents that are created together in another order. Find them by name, flag or position, not by index. `shufflePages()` makes it happen every time.

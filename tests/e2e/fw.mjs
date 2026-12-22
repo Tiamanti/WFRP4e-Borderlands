@@ -35,6 +35,8 @@ async function resetWorld() {
     for (const setting of game.settings.settings.values()) {
         if (setting.namespace === MODULE) await game.settings.set(MODULE, setting.key, setting.default);
     }
+    // The simulated DOM cannot paint. tests/browser covers illustrated maps.
+    await game.settings.set(MODULE, "mapStyle", "colored");
     ui.notifications.clear();
     await fw.clearChat();
 }

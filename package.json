@@ -9,9 +9,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "vitest run --config vitest.e2e.config.mjs",
+    "test:e2e:browser": "playwright test",
     "test:e2e:watch": "vitest --config vitest.e2e.config.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.0",
     "cross-env": "^7.0.3",
     "foundryvtt-test-framework": "^2.2.0",
     "rollup": "^3.3.0",

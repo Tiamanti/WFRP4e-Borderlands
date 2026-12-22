@@ -1,6 +1,6 @@
 import { describe, expect } from "vitest";
 import { test } from "./fw.mjs";
-import { BROKEN_TEXT, journalOf, lastMessage, openWizard, region, runPhase } from "./wizard.mjs";
+import { BROKEN_TEXT, journalOf, lastMessage, openWizard, region, runPhase, warnings } from "./wizard.mjs";
 
 const scene = () => game.scenes.get(region().geography.sceneId);
 const flags = drawing => drawing.flags["wfrp4e-borderlands"];
@@ -68,6 +68,14 @@ describe("Geography", () => {
 
         expect(lastMessage().content).toContain("Forested Hills — 60 squares (16)");
         expect(lastMessage().whisper).toEqual([game.user.id]);
+    });
+
+    test("uses colored cells when the illustrated map cannot be painted", async ({ fw }) => {
+        await setting("mapStyle", "illustrated");
+        await openWizard(fw);
+        await runPhase(fw, "geography");
+        expect(warnings()).toEqual([expect.stringContaining("uses colored cells instead")]);
+        expect(cells()).toHaveLength(8 * 6);
     });
 
     test("a re-run repaints the same scene and keeps its grid", async ({ fw }) => {
