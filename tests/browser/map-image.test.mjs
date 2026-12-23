@@ -119,6 +119,33 @@ test("the popup of the Create Borderland button checks the size, and its choices
     expect(map.src).toBeTruthy();
 });
 
+test("Continue Automatically builds a whole region", async ({ fw }) => {
+    const before = await fw.executeInFoundry(async () => {
+        await Promise.all([...foundry.applications.instances.values()].filter(app => app.hasFrame).map(app => app.close()));
+        ui.notifications.clear();
+        await ui.scenes.render({ force: true });
+        ui.scenes.element.querySelector("button.create-borderland").click();
+        return game.messages.size;
+    });
+    await fw.waitForSelector("#borderlands-region-details form");
+    await fw.executeInFoundry(() => {
+        const dialog = document.querySelector("#borderlands-region-details");
+        Object.assign(dialog.querySelector("form").elements.sceneName, { value: "Automatic Region" });
+        dialog.querySelector('[data-action="automatic"]').click();
+    });
+    await fw.waitFor(() => [...document.querySelectorAll("#notifications .notification")].some(n => n.textContent.includes("Automatic Region is ready")), 60_000);
+    const result = await fw.executeInFoundry(() => ({
+        messages: game.messages.size,
+        warnings: [...document.querySelectorAll("#notifications .warning, #notifications .error")].map(n => n.textContent),
+        journals: [...foundry.applications.instances.values()].filter(app => app.document?.documentName === "JournalEntry").length,
+        princes: foundry.applications.instances.get("borderlands-wizard").region.princes.entries.length,
+    }));
+    expect(result).toMatchObject({ warnings: [], journals: 0 });
+    // A region with one prince has no Relationships.
+    expect(result.messages - before).toBe(result.princes > 1 ? 6 : 5);
+    await fw.screenshot("automatic.png");
+});
+
 test("a re-run replaces the image, and colored cells remove it", async ({ fw }) => {
     const first = await runGeography(fw);
     const second = await runGeography(fw, { isRerun: true });

@@ -1,6 +1,6 @@
 import { describe, expect } from "vitest";
 import { test } from "./fw.mjs";
-import { donePhases, region, runPhase } from "./wizard.mjs";
+import { donePhases, phaseButton, region, runPhase, warnings } from "./wizard.mjs";
 
 const setting = (key, value) => game.settings.set("wfrp4e-borderlands", key, value);
 const buttons = () => [...ui.scenes.element.querySelectorAll("button.create-borderland")];
@@ -23,7 +23,17 @@ function fill(values) {
     }
 }
 
-const submit = fw => fw.user.click(dialog().querySelector('[data-action="ok"]'));
+const submit = (fw, action = "ok") => fw.user.click(dialog().querySelector(`[data-action="${action}"]`));
+
+async function runAutomatically(fw, values = {}) {
+    await openDialog(fw);
+    fill({ sceneName: "Automatic Region", width: 8, height: 6, ...values });
+    await submit(fw, "automatic");
+    const infos = () => [...document.querySelectorAll("#notifications .notification.info")].map(n => n.textContent.trim());
+    await fw.waitFor(() => [...document.querySelectorAll("#notifications .notification")].some(n => n.textContent.includes("is ready")), 60_000);
+    await fw.settle();
+    return infos();
+}
 
 describe("Create Borderland button", () => {
     test("is shown once in the Scenes tab, however often the tab renders", async () => {
@@ -87,6 +97,32 @@ describe("Create Borderland button", () => {
             expect(wizard()).toBeNull();
         });
     }
+
+    test("Continue Automatically runs all phases in order, without opening the journals", async ({ fw }) => {
+        // One prince in ten regions is alone, and then Relationships are skipped.
+        let infos;
+        do infos = await runAutomatically(fw, { lairStyle: "many" }); while (region().princes.entries.length < 2);
+        expect(donePhases()).toEqual(["geography", "ruins", "princes", "relationships", "settlements", "hazards"]);
+        expect(infos.some(text => text.includes("Automatic Region is ready"))).toBe(true);
+        expect(region().hazards.entries.length).toBeGreaterThanOrEqual(10);
+        expect(game.journal.filter(journal => journal.sheet.rendered)).toEqual([]);
+        expect(phaseButton("geography").disabled).toBe(false);
+        expect(warnings()).toEqual([]);
+        const order = game.messages.contents.slice(-6).map(message => message.content.match(/— (.+?) Results/)[1]);
+        expect(order).toEqual(["Geography", "Ancient Ruins", "Princes", "Relationships", "Settlements", "Hazards"]);
+    });
+
+    test("uses the number of lairs from the popup instead of asking", async ({ fw }) => {
+        await openDialog(fw);
+        fill({ lairStyle: "few" });
+        await submit(fw);
+        await fw.waitForElement("#borderlands-wizard [data-phase]");
+        await fw.queueDiceOverride(10, 1, 1);
+        await fw.user.click(phaseButton("hazards"));
+        await fw.waitFor(() => game.messages.size > 0, 20_000);
+        await fw.settle();
+        expect(region().hazards.entries).toHaveLength(1);
+    });
 
     test("does nothing when the dialog is closed", async ({ fw }) => {
         await openDialog(fw);
