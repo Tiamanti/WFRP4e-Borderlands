@@ -14,7 +14,16 @@ const moduleId = manifest.id
 
 console.log("Bundling " + moduleId + " to " + modulePath)
 
-const isProduction = process.env.NODE_ENV === "production"
+// The plugin's own `watch` starts another full copy for every changed file. They run at the same time and crash the build.
+const watchCopied = {
+    name: "watch-copied-files",
+    buildStart() {
+        for (const path of ["module.json", "languages", "styles", "templates", "assets"]) {
+            const files = fs.statSync(path).isDirectory() ? fs.readdirSync(path, { recursive: true }).map(file => `${path}/${file}`) : [path]
+            for (const file of files) if (fs.statSync(file).isFile()) this.addWatchFile(fs.realpathSync(file))
+        }
+    }
+}
 
 export default {
     input: `./src/${moduleId}.mjs`,
@@ -33,8 +42,8 @@ export default {
                 { src: "styles/*", dest: `${modulePath}/styles` },
                 { src: "templates", dest: modulePath },
                 { src: "assets", dest: modulePath }
-            ],
-            watch: isProduction ? false : ["languages/**", "styles/**", "module.json", "templates/**", "assets/**"]
-        })
+            ]
+        }),
+        watchCopied
     ]
 }
