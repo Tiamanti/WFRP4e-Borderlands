@@ -4,7 +4,7 @@
 // unit-testable without a real Foundry environment.
 
 import { FEATURE_COLORS, VEGETATION_OPACITY, DEFAULT_VEGETATION_OPACITY, RIVER_COLOR, RIVER_FILL_ALPHA } from "../tables/geography.mjs";
-import { offsetToCube, cubeToOffset } from "./geography-grid.mjs";
+import { cubeToOffset } from "./geography-grid.mjs";
 
 /**
  * Foundry's own raw offset column for one of our logical (x, y) hex cells. Live-tested: an
@@ -54,7 +54,7 @@ const GRID_ALPHA = 0.2;
  * Waits until the canvas has finished drawing a scene. Foundry shows the text of a drawing twice if the drawing is
  * created while the canvas is still busy.
  */
-async function canvasIdle() {
+export async function canvasIdle() {
     const timeout = Date.now() + 15_000;
     while (canvas?.loading && Date.now() < timeout) await new Promise(resolve => setTimeout(resolve, 20));
 }
@@ -379,8 +379,7 @@ export function cliffPoint(scene) {
         ? corner => {
             const points = corner.hexes.map(cube => {
                 const offset = cubeToOffset(cube);
-                const shifted = offsetToCube(hexColumnOf(offset.x, offset.y), offset.y);
-                return scene.grid.cubeToPoint(shifted);
+                return scene.grid.getCenterPoint({ i: offset.y, j: hexColumnOf(offset.x, offset.y) });
             });
             return {
                 x: points.reduce((sum, p) => sum + p.x, 0) / points.length,

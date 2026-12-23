@@ -20,20 +20,22 @@ export function createPlacementGrid(width, height, type = "square") {
 }
 
 /**
- * Offset (x = column, y = row) <-> cube coordinate conversion for a pointy-top, odd-row-offset
- * ("odd-r") hex grid — https://www.redblobgames.com/grids/hexagons/ is the reference. Cube
+ * Offset (x = column, y = row) <-> cube coordinate conversion for a pointy-top hex grid whose
+ * even rows lie half a hex further right ("even-r") — https://www.redblobgames.com/grids/hexagons/
+ * is the reference. Foundry's own grid is "odd-r", but `hexColumnOf` (geography-scene.mjs) shifts
+ * the even rows by a whole column, so on the map it is the even ones that stick out. Cube
  * coordinates (q, r, s; q + r + s = 0) are what make neighbor/distance math parity-independent:
  * every hex has the same 6 cube-direction neighbors regardless of which row it's on, unlike
  * offset coordinates where the neighbor deltas differ between even and odd rows.
  */
 export function offsetToCube(x, y) {
-    const q = x - (y - (y & 1)) / 2;
+    const q = x - (y + (y & 1)) / 2;
     const r = y;
     return { q, r, s: -q - r };
 }
 
 export function cubeToOffset({ q, r }) {
-    return { x: q + (r - (r & 1)) / 2, y: r };
+    return { x: q + (r + (r & 1)) / 2, y: r };
 }
 
 const CUBE_DIRECTIONS = [

@@ -25,7 +25,7 @@
 // geometry/clipping needed to paint them lives in geography-scene.mjs (it needs the live
 // `scene.grid`). Pure grid math — no Foundry dependency.
 
-import { neighborsOfCube, offsetToCube, cubeToOffset, pickRandomCell } from "./geography-grid.mjs";
+import { pickRandomCell } from "./geography-grid.mjs";
 import { FEATURE_COLORS, VEGETATION_OPACITY, DEFAULT_VEGETATION_OPACITY, RIVER_COLOR, RIVER_FILL_ALPHA } from "../tables/geography.mjs";
 
 function cellKey(x, y) {
@@ -46,22 +46,6 @@ function riverExitCells(rivers) {
         if (last) exits.add(cellKey(last.x, last.y));
     }
     return exits;
-}
-
-/**
- * The real (in-grid-bounds) neighbors of a possibly off-grid logical `{x, y}` — same 6 cube
- * directions as geography-grid.mjs's neighborsOf, just seeded from a coordinate that can sit
- * outside the grid (the offset<->cube conversion needs no bounds check to stay correct) and
- * filtered to real cells afterward. For every column sliver this module asks about, this comes
- * out to exactly one real neighbor — the row's own bordering cell — since a hex's other 5
- * directions all land either further off-grid or on a row whose own real column already sits
- * flush at that edge (nothing to fill from that row's side).
- */
-function realNeighborsOfOffCell(grid, x, y) {
-    const cube = offsetToCube(x, y);
-    return neighborsOfCube(cube)
-        .map(cubeToOffset)
-        .filter(n => n.x >= 0 && n.x < grid.width && n.y >= 0 && n.y < grid.height);
 }
 
 /**
@@ -109,17 +93,13 @@ async function columnFillers(grid, exits) {
         const even = y % 2 === 0;
         const side = even ? "left" : "right";
         const borderX = even ? 0 : grid.width - 1;
-        const virtualX = even ? -1 : grid.width;
 
         if (exits.has(cellKey(borderX, y))) {
             fillers.push({ kind: "column", side, y, ...RIVER_PAINT });
             continue;
         }
-        const neighborCells = realNeighborsOfOffCell(grid, virtualX, y)
-            .map(n => grid.cells.get(cellKey(n.x, n.y)))
-            .filter(Boolean);
-        const winner = await pickMajorityCell(neighborCells);
-        if (winner) fillers.push({ kind: "column", side, y, ...paintOf(winner) });
+        const cell = grid.cells.get(cellKey(borderX, y));
+        if (cell) fillers.push({ kind: "column", side, y, ...paintOf(cell) });
     }
     return fillers;
 }
