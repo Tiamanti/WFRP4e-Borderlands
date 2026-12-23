@@ -16,6 +16,7 @@ import { placeIsolatedMountains, placeSpecialFeatures } from "./geography-featur
 import { hexBorderFillers } from "./geography-border.mjs";
 import { createGeographyScene, labelFeatures, paintGrid, paintHexBorderFillers, paintRivers, paintCliffs } from "./geography-scene.mjs";
 import { clearMapImage, createMapImage, showMapImage } from "./geography-image.mjs";
+import { placeAgain } from "./map-placement.mjs";
 import { createGeographyJournal } from "./geography-journal.mjs";
 import { postGeographySummary } from "./geography-chat.mjs";
 import { SETTINGS, regionSetting } from "../settings.mjs";
@@ -159,7 +160,7 @@ export async function generateGeography(region) {
 
     const scene = await createGeographyScene(region, { width, height, gridShape });
     const isIllustrated = regionSetting(region, SETTINGS.mapStyle) === "illustrated";
-    if (!isIllustrated || !await illustrate(scene, { grid, rivers, cliffs, hasLegend: regionSetting(region, SETTINGS.mapLegend) })) {
+    if (!isIllustrated || !await illustrate(scene, { grid, rivers, cliffs, hasLegend: regionSetting(region, SETTINGS.mapLegend), hasPlaces: regionSetting(region, SETTINGS.placeOnMap) })) {
         await paintGrid(scene, grid);
         // Which color each of a hex grid's blank boundary slivers should be (no-op, `[]`, on a
         // square grid; see geography-border.mjs).
@@ -171,6 +172,9 @@ export async function generateGeography(region) {
 
     const journal = await createGeographyJournal(region, log, { regions, rivers, cliffs });
     await postGeographySummary(region, log, regions, rivers, cliffs);
+
+    region.geography.map = { grid, rivers, cliffs };
+    await placeAgain(region);
 
     return { geography: { ...region.geography, gridShape, sceneId: scene.id, journalId: journal.id, log } };
 }

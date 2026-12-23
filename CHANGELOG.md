@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Create Borderland** button in the Scenes tab. It asks for the name, map size, grid shape, map style and other options
   of the region, with the module settings as defaults, and then opens the wizard. **Continue Automatically** also runs
   all six phases in order.
+- **Place Settlements and Lairs** setting and popup option, off by default. Gives every prince a piece of the map, draws
+  the borders, and puts settlements and monster lairs on it by the rules of the book. Players do not see the lairs.
 - Scenes are measured in miles: every square or hex is 4 miles across.
 - Project scaffold: build tooling (Rollup/vitest), `/borderlands` command, `BorderlandsWizard`
   ApplicationV2 app, and the six-phase generation pipeline matching SPECS.md.
@@ -60,5 +62,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   left/right edges, and small triangular notches between adjacent cells at the top/bottom
   edges) — these are now filled with the color/opacity of whichever real cell(s) border them
   (or the river's own color, if a river genuinely exits the map right there).
+
+### Changed
+- The module needs Foundry 14.
+- Ancient Ruins are tiles, hidden from players, instead of map pins. Double-click one to open its journal page.
+
+### Fixed
+- On hex maps, two of the six neighbours of a hex were cells that do not touch it. Rivers jumped sideways, and terrain and
+  cliffs did not always follow the hexes.
 
 See `docs/DECISIONS.md` for the design rationale behind each of the above.

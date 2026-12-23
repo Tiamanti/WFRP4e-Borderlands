@@ -117,7 +117,7 @@ function renderBiography(prince) {
 <p><strong>Secrets:</strong></p><ul>${secretItems.join("") || "<li>None</li>"}</ul>
 <p><strong>Quirks:</strong></p><ul>${quirkItems.join("")}</ul>
 <p><strong>Court:</strong> ${prince.courtiers} courtiers</p>
-<p><strong>Principality:</strong> ${prince.principalitySize} squares (size only — place on the map by hand, see Table 1-1 §Principality)</p>
+<p><strong>Principality:</strong> ${prince.principalitySize} squares (rolled size, see Table 1-1 §Principality)</p>
 <p><strong>Armour:</strong> ${prince.armour || "None"}<br><strong>Weapons:</strong> ${prince.weapons || "None"}<br><strong>Trappings:</strong> ${prince.trappings || "None"}</p>
 ${guidanceItems.length ? `<p><strong>Conversion notes:</strong></p><ul>${guidanceItems.join("")}</ul>` : ""}
 ${missingNotes.length ? `<p><strong>Not found automatically:</strong></p><ul>${missingNotes.join("")}</ul>` : ""}`;

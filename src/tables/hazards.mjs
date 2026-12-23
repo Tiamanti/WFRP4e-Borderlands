@@ -17,12 +17,7 @@ export const NUMBER_OF_LAIRS_TABLE = [
     { max: 10, few: 6, moderate: 12, many: 22 },
 ];
 
-/**
- * "Placing Lairs" (book, page 64) is explicit that no random table could sensibly place a
- * lair without knowledge of the mapped area — the module never places lairs on the scene at
- * all (per PLAN.md's locked-in "journal-only" decision), so this is included on every lair's
- * journal page as GM-facing text instead.
- */
+/** The book's advice on placing a lair (p. 64), for lairs that are not on the map: the "Place Settlements and Lairs" option is off by default. */
 export const PLACEMENT_GUIDANCE = "If this lair has a particular relationship with a community, place it within 1-2 squares of that community (a pure raider can be 3-4 squares out). A lair that keeps to itself should go a couple of squares into difficult terrain, away from any settlement — its isolation may be exactly why it keeps to itself. Avoid placing a lair that would rule a settlement inside an existing principality, unless a state of war with that prince is what you want.";
 
 /**

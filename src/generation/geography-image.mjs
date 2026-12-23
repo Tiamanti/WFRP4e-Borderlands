@@ -12,7 +12,6 @@ const MAX_SIDE = 8192;
 const QUALITY = 0.85;
 
 const folder = () => `worlds/${game.world.id}/borderlands`;
-const level = scene => scene.initialLevel ?? scene; // Foundry 14 moved the background to levels.
 
 /** The last point of a river can lie on the border of a cell: continue across the edge of the map, or a bit into the swamp. */
 function extendMouth(path, points, grid) {
@@ -24,12 +23,12 @@ function extendMouth(path, points, grid) {
 }
 
 /** @returns {import("../illustration/map-painter.mjs").MapPicture} */
-function pictureOf(scene, { grid, rivers, cliffs, hasLegend }) {
+function pictureOf(scene, { grid, rivers, cliffs, hasLegend, hasPlaces }) {
     const isHex = scene.grid.isHexagonal;
     return {
         legend: hasLegend ? {
             title: scene.name, heading: game.i18n.localize("BORDERLANDS.Legend"),
-            entries: legendEntries(grid.cells.values(), { rivers, cliffs }),
+            entries: legendEntries(grid.cells.values(), { rivers, cliffs, hasPlaces }),
         } : null,
         width: scene.width, height: scene.height, cellSize: scene.grid.size,
         shape: isHex ? "hex" : "square", columns: grid.width, rows: grid.height,
@@ -87,13 +86,13 @@ export async function createMapImage(scene, map) {
 export async function showMapImage(scene, { src, width, hasLegend }) {
     // The picture has its own grid lines then.
     if (hasLegend) await scene.update({ width, "grid.alpha": 0 });
-    await level(scene).update({ "background.src": src });
+    await scene.initialLevel.update({ "background.src": src });
     // Only cosmetic, and not possible without a canvas.
     await scene.createThumbnail().then(({ thumb }) => scene.update({ thumb })).catch(err => console.warn("wfrp4e-borderlands |", err));
 }
 
 /** Removes a picture made by an earlier run. Leaves a background the GM chose alone. */
 export async function clearMapImage(scene) {
-    const current = level(scene).background?.src;
-    if (current?.includes(`${folder()}/${scene.id}.`)) await level(scene).update({ "background.src": null });
+    const current = scene.initialLevel.background.src;
+    if (current?.includes(`${folder()}/${scene.id}.`)) await scene.initialLevel.update({ "background.src": null });
 }

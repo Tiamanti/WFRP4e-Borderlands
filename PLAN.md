@@ -1887,6 +1887,10 @@ each hex — traced to `sharedVertex` picking the wrong one of a shared edge's t
 (fixed by flipping which endpoint it prefers for a top vs. bottom notch). 237 tests passing,
 production build clean; live-tested and confirmed working ("Good.") — committed.
 
+## Settlements and lairs on the map
+
+Implemented. The rules and the reasons are in `docs/DECISIONS.md`, "Settlements and lairs on the map".
+
 ## Not in scope for this plan (future sessions)
 
 `Conversion_Rules.pdf` (2nd edition → 4th edition WFRP character conversion

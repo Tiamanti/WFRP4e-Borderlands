@@ -11,10 +11,10 @@ const MARGIN = 0.45, TITLE = 1.5, ROW = 0.92, COLUMN = 3.5, SWATCH = 0.7;
 /**
  * What a map shows, in the order of the tables.
  * @param {Iterable<object>} cells - the generated cells
- * @param {{rivers: object[], cliffs: object[]}} lines
- * @returns {{name: string, cell?: object, line?: "river"|"cliff"}[]}
+ * @param {{rivers: object[], cliffs: object[], hasPlaces?: boolean}} o - `hasPlaces` if settlements will be put on the map
+ * @returns {{name: string, cell?: object, line?: "river"|"cliff", place?: string}[]}
  */
-export function legendEntries(cells, { rivers, cliffs }) {
+export function legendEntries(cells, { rivers, cliffs, hasPlaces = false }) {
     const entries = new Map();
     for (const { terrain, vegetation } of cells) {
         const name = vegetation ? `${vegetation} ${terrain}` : terrain;
@@ -30,6 +30,7 @@ export function legendEntries(cells, { rivers, cliffs }) {
         ...[...entries.values()].sort((a, b) => rank(a) - rank(b)),
         ...rivers.length ? [{ name: "River", line: "river" }] : [],
         ...cliffs.length ? [{ name: "Cliff", line: "cliff" }] : [],
+        ...hasPlaces ? [{ name: "Town", place: "town" }, { name: "Village", place: "village" }, { name: "Homestead", place: "homestead" }] : [],
     ];
 }
 

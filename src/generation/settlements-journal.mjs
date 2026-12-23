@@ -1,8 +1,8 @@
 // Foundry-side effects for materializing Settlements — one JournalEntry ("<Map Name> -
 // Settlements") with one page per prince plus one page for the uncontrolled area (same
 // per-owner pattern relationships-journal.mjs established), each settlement rendered as a
-// subsection. No scene placement at all, per the locked-in "journal-only" decision
-// (PLAN.md) — every settlement's placement preference is included as text instead. Kept
+// subsection. Says where a settlement is if it is on the map, and otherwise where the book
+// would put it. Kept
 // separate from the pure roll logic in generation/settlements.mjs so that stays
 // unit-testable without a real Foundry environment.
 
@@ -25,12 +25,21 @@ function renderFeatureHtml(feature) {
     return `<li>${feature.type} — ${description}</li>`;
 }
 
-function renderSettlementHtml(settlement) {
+/** Pins open the journal at this heading. */
+export function settlementHeading(settlement) {
     const tierLabel = settlement.tier.charAt(0).toUpperCase() + settlement.tier.slice(1);
     const namePrefix = settlement.name ? `${settlement.name} — ` : "";
+    return `${namePrefix}${tierLabel}${settlement.isStronghold ? " (Stronghold)" : ""} — population ${settlement.population}`;
+}
+
+/** @param {object} [map] - the placement map, if settlements are on the map */
+function renderSettlementHtml(settlement, map) {
+    const place = map && settlement.cell
+        ? `<em>Location:</em> ${map.describe(settlement.cell)}.`
+        : `<em>Placement:</em> ${PLACEMENT_GUIDANCE[settlement.tier]}`;
     const featureItems = settlement.features.map(renderFeatureHtml).join("");
-    return `<h3>${namePrefix}${tierLabel}${settlement.isStronghold ? " (Stronghold)" : ""} — population ${settlement.population}</h3>
-<p><em>Placement:</em> ${PLACEMENT_GUIDANCE[settlement.tier]}</p>
+    return `<h3>${settlementHeading(settlement)}</h3>
+<p>${place}</p>
 ${featureItems ? `<ul>${featureItems}</ul>` : "<p>No notable features.</p>"}`;
 }
 
@@ -40,9 +49,9 @@ ${featureItems ? `<ul>${featureItems}</ul>` : "<p>No notable features.</p>"}`;
  * villages and homesteads). No heading repeating the page's own title — Foundry's journal
  * viewer already shows that.
  */
-function renderOwnerPageHtml(settlementsForOwner) {
+function renderOwnerPageHtml(settlementsForOwner, map) {
     const sorted = [...settlementsForOwner].sort((a, b) => b.population - a.population);
-    return sorted.map(renderSettlementHtml).join("");
+    return sorted.map(settlement => renderSettlementHtml(settlement, map)).join("");
 }
 
 /**
@@ -55,7 +64,7 @@ function renderOwnerPageHtml(settlementsForOwner) {
  * `allSettlements` is expected to be the *complete* accumulated list, not just this run's
  * new settlements, since a page's content is fully rebuilt from scratch each time.
  */
-export async function createSettlementsJournal(region, princes, allSettlements) {
+export async function createSettlementsJournal(region, princes, allSettlements, map) {
     const folder = await getOrCreateJournalFolder(region);
     let journal = region.settlements.journalId ? game.journal.get(region.settlements.journalId) : null;
     if (!journal) {
@@ -80,7 +89,7 @@ export async function createSettlementsJournal(region, princes, allSettlements) 
         const settlementsForOwner = allSettlements.filter(s => s.ownerId === owner.id);
         if (!settlementsForOwner.length) continue;
 
-        const content = renderOwnerPageHtml(settlementsForOwner);
+        const content = renderOwnerPageHtml(settlementsForOwner, map);
         const existing = existingPages.get(owner.id ?? UNCONTROLLED_KEY);
         if (existing) {
             toUpdate.push({ _id: existing.id, name: owner.name, "text.content": content });

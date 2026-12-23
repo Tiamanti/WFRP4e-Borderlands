@@ -14,7 +14,7 @@ import {
 import { GOAL_TABLE, PRINCIPLES_TABLE, STYLE_TABLE } from "../tables/princes.mjs";
 import { rollSpecialFeature } from "./geography.mjs";
 import { rollSecrets, rollQuirks } from "./princes.mjs";
-import { createHazardsJournal } from "./hazards-journal.mjs";
+import { publishLairs } from "./map-placement.mjs";
 import { postHazardsSummary } from "./hazards-chat.mjs";
 
 /** Table 4-1: 1d10 against the GM-chosen style's column. */
@@ -74,7 +74,7 @@ async function rollGreenskinCounts() {
  * the rightmost (highest-tier) column with a nonzero count — "most bands of Greenskins are
  * led by Orcs." A lair over 1000 total rolls a raiding-area size by rolling on Table 1-2
  * (the book's own literal instruction — reuses rollSpecialFeature the same way Princes
- * reuses Table 1-1 for principality size), recorded as text only, no scene placement.
+ * reuses Table 1-1 for principality size), placed on the map by lair-placement.mjs if that is on.
  */
 export async function rollGreenskinLair() {
     let counts;
@@ -214,8 +214,9 @@ export async function generateHazards(region, style) {
     }
 
     const newLairs = await rollLairs(style);
-    const { journal } = await createHazardsJournal(region, newLairs, region.hazards.entries.length);
-    await postHazardsSummary(region, newLairs, region.hazards.entries.length);
+    const allLairs = [...region.hazards.entries, ...newLairs];
+    const { journal, unplaced } = await publishLairs(region, allLairs);
+    await postHazardsSummary(region, newLairs, region.hazards.entries.length, unplaced);
 
-    return { hazards: { journalId: journal.id, entries: [...region.hazards.entries, ...newLairs] } };
+    return { hazards: { journalId: journal.id, entries: allLairs } };
 }

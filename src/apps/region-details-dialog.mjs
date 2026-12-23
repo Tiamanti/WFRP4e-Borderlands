@@ -31,6 +31,7 @@ export async function promptRegionDetails() {
         gridShapes: choices(SETTINGS.defaultGridShape), gridShape: setting(SETTINGS.defaultGridShape),
         mapStyles: choices(SETTINGS.mapStyle), mapStyle: setting(SETTINGS.mapStyle),
         mapLegend: setting(SETTINGS.mapLegend),
+        placeOnMap: setting(SETTINGS.placeOnMap),
         banLargeRegions: setting(SETTINGS.banLargeRegions),
         generateNames: setting(SETTINGS.generateNames),
         lairStyles: LAIR_STYLES, lairStyle: "moderate",

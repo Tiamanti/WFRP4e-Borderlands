@@ -1,10 +1,13 @@
 import { handleBorderlandsCommand, onChatMessage } from "./commands/borderlands-command.mjs";
 import { addCreateBorderlandButton } from "./apps/scenes-button.mjs";
+import { registerPlaceHooks } from "./generation/map-places.mjs";
 import { registerSettings } from "./settings.mjs";
 
 Hooks.once("init", registerSettings);
 
 Hooks.on("renderSceneDirectory", addCreateBorderlandButton);
+
+registerPlaceHooks();
 
 // Registered before the system's own listener, so that names with spaces work.
 Hooks.on("chatMessage", onChatMessage);

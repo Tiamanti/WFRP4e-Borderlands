@@ -142,11 +142,8 @@ export const SPECIAL_FEATURES_TABLE = [
 ];
 
 /**
- * GM-facing placement text per tier — per the locked-in "journal-only, no scene placement"
- * decision (PLAN.md), the module never places settlements on the Geography scene itself
- * (there's no record of which grid cells belong to which prince's principality for the
- * book's boundary-dependent rules to check against), so this is included on every
- * settlement's journal entry for the GM to act on by hand.
+ * GM-facing placement text per tier, for settlements that are not on the map: the "Place Settlements and Lairs"
+ * option is off by default.
  */
 export const PLACEMENT_GUIDANCE = {
     town: "Place in a Fertile Valley if the principality has one; otherwise on a Tor; otherwise by a River, on Plains if possible or Hills if not; otherwise somewhere interesting.",

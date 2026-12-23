@@ -27,23 +27,27 @@ the "why" behind every non-obvious call below, and `PLAN.md` for the full narrat
 | Phase | Tables | Trigger | Foundry output |
 |---|---|---|---|
 | 1. Geography | 1-1, 1-2 | Generic one-shot `runPhase` | Scene (Global Illumination on, square or hex grid per the Default Grid Shape setting) painted with one `Drawing` per grid cell — terrain clustered by type (Swamps/Mountains on the border, Hills hugging Mountains), rivers/cliffs as freehand `Drawing` polygons, Special Features overwriting terrain per their own placement rule |
-| 2. Ancient Ruins | 1-3..1-8 | Generic one-shot `runPhase` | One page per ruin in `"<Map Name> - Ancient Ruins"`; a scene `Note` per ruin deep-links to its page |
+| 2. Ancient Ruins | 1-3..1-8 | Generic one-shot `runPhase` | One page per ruin in `"<Map Name> - Ancient Ruins"`; a hidden `Tile` per ruin with a pin that opens its page |
 | 3. Princes | 1-3, 2-1..2-11 | Generic one-shot `runPhase` | `npc` Actors (linked Career/Skill/Talent Items, resolved against the required `wfrp4e-core` compendiums) in a shared `"<Map Name>"` Actor folder |
 | 4. Relationships | 2-12..2-22 | Generic one-shot `runPhase` | One page **per prince** in `"<Map Name> - Relationships"`; mutual natures (Alliance/Rivalry/War) on both pages, one-directional natures only on the feeling prince's page |
-| 5. Settlements | 3-1..3-7 | Generic one-shot `runPhase` | One page per prince plus one for the uncontrolled area in `"<Map Name> - Settlements"`, sorted largest-population-first; no scene placement |
-| 6. Hazards | 4-1..4-12 | GM-chosen lair count (Few/Moderate/Many, `DialogV2`) before the generic one-shot `runPhase` | One page **per lair** (no owner to key by) in `"<Map Name> - Hazards"`; no scene placement |
+| 5. Settlements | 3-1..3-7 | Generic one-shot `runPhase` | One page per prince plus one for the uncontrolled area in `"<Map Name> - Settlements"`, sorted largest-population-first; on the map if **Place Settlements and Lairs** is on |
+| 6. Hazards | 4-1..4-12 | GM-chosen lair count (Few/Moderate/Many, `DialogV2`) before the generic one-shot `runPhase` | One page **per lair** (no owner to key by) in `"<Map Name> - Hazards"`; on the map (hidden) if **Place Settlements and Lairs** is on |
 
 With the **Map Style** setting on "illustrated" (default), Geography does not draw cells, rivers and cliffs as
 `Drawing`s. It paints them into one background image and only labels the special features. "colored" is the output
 described in the table, and the fallback when painting or uploading fails. The **Map Legend** setting (default on) adds
 a legend to the right of the map, inside the same image. See "Illustrated maps" in `docs/DECISIONS.md`.
 
+With the **Place Settlements and Lairs** setting on (default off), `generation/map-placement.mjs` gives every prince a
+territory and puts settlements and lairs on the scene as Tiles, each with an invisible pin. See "Settlements and lairs on
+the map" in `docs/DECISIONS.md` for the rules.
+
 See `SPECS.md` for the rules process and table page references, and `DEVELOPMENT.md`'s
 "Extending the module" section for the conventions to follow when changing any of this.
 
 ## Settings
 
-6 world-scope settings (`src/settings.mjs`, registered `Hooks.once("init")`): **Default Map
+7 world-scope settings (`src/settings.mjs`, registered `Hooks.once("init")`): **Default Map
 Size** (`defaultMapSize`, String "WxH", default `"20x20"` — `/borderlands`'s fallback when no
 `mapSize=WxH` arg is given). **Ban Large Geography Regions** (`banLargeRegions`, Boolean,
 default `false` — rerolls Table 1-1 results of 81-99 on maps under 500 squares, 91-99 on
@@ -57,8 +61,8 @@ Appendix I's naming tables (`tables/names.mjs`), biased 50% toward the owning pr
 race-mapped cultural style, 10% each toward the other 5; the uncontrolled area's settlements
 bias toward Flavourful, the "native" style. Princes deliberately do **not** get a generated
 personal name — left to the GM, per direction). **Map Style** (`mapStyle`, String `"illustrated"`/`"colored"`,
-default `"illustrated"`) and **Map Legend** (`mapLegend`, Boolean, default `true`, illustrated maps only) are described
-above.
+default `"illustrated"`) and **Map Legend** (`mapLegend`, Boolean, default `true`, illustrated maps only)
+and **Place Settlements and Lairs** (`placeOnMap`, Boolean, default `false`) are described above.
 
 ## Invariants
 
@@ -71,7 +75,7 @@ above.
 - Region data is a single plain object (`createRegion()` in `region.mjs`) with one field
   per phase; each `generate*` function receives the region built so far and returns only
   the fields it produced. `runPhase` merges the result back in.
-- Foundry min v13; uses ApplicationV2 API (see `src/apps/borderlands-wizard.mjs`).
+- Foundry min v14; uses ApplicationV2 API (see `src/apps/borderlands-wizard.mjs`).
 - Every phase's roll logic (`generation/<phase>.mjs`) is pure (`Roll` only) and unit-tested;
   anything touching a real Foundry document lives in a sibling `*-scene/-journal/-actor/
   -chat.mjs` file and is covered by the e2e tests instead. Don't mix the two in one file.

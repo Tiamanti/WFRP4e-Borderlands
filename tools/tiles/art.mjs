@@ -55,7 +55,7 @@ function tuft(ctx, random, { x, y }, { color = GREEN, size = 11 } = {}) {
     }
 }
 
-function tree(ctx, random, { x, y }, size, { trunk = false } = {}) {
+export function tree(ctx, random, { x, y }, size, { trunk = false } = {}) {
     const w = size * random.between(0.9, 1.1), h = size * random.between(1, 1.2), top = y - h * 0.6;
     if (trunk) stroke(ctx, random, [{ x, y: y - 2 }, { x: x + 0.5, y: y + size * 0.4 }], { color: GREEN, width: 3, taper: 0 });
     const crown = blob(random, x, top + h / 2 - h * 0.4, w, h, { uneven: 0.08 });
@@ -82,7 +82,7 @@ function rock(ctx, random, { x, y }, size) {
     stroke(ctx, random, [shape[2], { x: x + w * 0.05, y: y - h * 0.2 }], { width: 1.5, unsteady: 0.3 });
 }
 
-function puddle(ctx, random, { x, y }, width) {
+export function puddle(ctx, random, { x, y }, width) {
     const shore = blob(random, x, y, width, width * random.between(0.45, 0.7), { points: 7, uneven: 0.28 });
     fill(ctx, shore, WATER);
     ribbon(ctx, shore, t => 2 + Math.sin(t * Math.PI * 2 + 2.5), BLUE);

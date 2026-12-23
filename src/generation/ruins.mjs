@@ -7,7 +7,8 @@ import {
     RUIN_COUNT_TABLE, RUIN_TYPE_TABLE, ANCIENT_MENACES_TABLE, ORIGINAL_PURPOSE_TABLE,
     REASON_FOR_RUINS_TABLE, AGE_OF_RUINS_TABLE, lookupBand,
 } from "../tables/ruins.mjs";
-import { createRuinsJournal, placeRuinNotes } from "./ruins-scene.mjs";
+import { createRuinsJournal } from "./ruins-scene.mjs";
+import { showRuins } from "./map-placement.mjs";
 import { postRuinsSummary } from "./ruins-chat.mjs";
 
 function cellKey(cell) {
@@ -83,7 +84,8 @@ export async function rollAncientRuins(region) {
     const countRoll = await new Roll("1d100").evaluate();
     const count = lookupBand(RUIN_COUNT_TABLE, countRoll.total).count;
 
-    const usedCells = new Set(region.ruins.entries.map(ruin => cellKey(ruin.cell)));
+    const usedCells = new Set([...region.ruins.entries, ...region.settlements.entries, ...region.hazards.entries]
+        .filter(({ cell }) => cell).map(({ cell }) => cellKey(cell)));
     const ruins = [];
     for (let i = 0; i < count; i++) {
         const type = lookupBand(RUIN_TYPE_TABLE, (await new Roll("1d100").evaluate()).total).type;
@@ -108,9 +110,8 @@ export async function generateAncientRuins(region) {
     }
 
     const newRuins = await rollAncientRuins(region);
-    const scene = game.scenes.get(region.geography.sceneId);
     const { journal, pages } = await createRuinsJournal(region, newRuins);
-    await placeRuinNotes(scene, journal, newRuins, pages);
+    await showRuins(region, newRuins, journal, pages);
     await postRuinsSummary(region, newRuins, region.ruins.entries.length);
 
     return { ruins: { journalId: journal.id, entries: [...region.ruins.entries, ...newRuins] } };

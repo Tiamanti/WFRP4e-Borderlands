@@ -55,7 +55,7 @@ npm run test:e2e:browser                       # illustrated maps, in Chromium
 
 ## Terrain tiles
 
-`assets/tiles/` is drawn by `tools/tiles/art.mjs`. After changing it, or the colors in `src/tables/tiles.mjs`:
+`assets/tiles/` is drawn by `tools/tiles/art.mjs` and `places.mjs`. After changing them, or the colors in `src/tables/tiles.mjs`:
 
 ```bash
 npm run tiles                                  # draw all tiles again
@@ -83,6 +83,9 @@ src/
     geography.mjs  geography-grid.mjs  geography-scene.mjs
     geography-journal.mjs  geography-chat.mjs
     geography-image.mjs       # illustrated map: painting, upload, scene background
+    map-placement.mjs         # settlements and lairs on the map: orchestration
+    placement-map.mjs  principalities.mjs  settlement-placement.mjs  lair-placement.mjs   # the rules, pure
+    map-places.mjs  map-outline.mjs   # tiles, pins and borders
     ruins.mjs  ruins-scene.mjs  ruins-chat.mjs
     princes.mjs  princes-actor.mjs  princes-chat.mjs
     relationships.mjs  relationships-journal.mjs  relationships-chat.mjs

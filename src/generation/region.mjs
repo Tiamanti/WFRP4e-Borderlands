@@ -23,6 +23,8 @@ export function createRegion({ sceneName = "Borderlands", mapSize = { width: 20,
     return {
         // Choices for this region that replace the module settings of the same name (settings.mjs#regionSetting).
         options,
+        // Which prince owns a cell: actor id by "x,y". Empty unless settlements are placed on the map.
+        territories: new Map(),
         // Shared by every phase's Journal Entries (see generation/journal-folder.mjs) —
         // one "<Map Name>" folder holds Geography's, Ruins', etc. journals together.
         journalFolderId: null,
@@ -30,7 +32,7 @@ export function createRegion({ sceneName = "Borderlands", mapSize = { width: 20,
         // gridShape ("square" | "hex") is set once from the Default Grid Shape setting when
         // Geography first runs, then stays fixed for this region — a re-run reuses it rather
         // than re-reading the setting, same as mapSize already behaves.
-        geography: { sceneId: null, sceneName, mapSize, gridShape, journalId: null, log: [] },
+        geography: { sceneId: null, sceneName, mapSize, gridShape, journalId: null, log: [], map: null },
         ruins: { journalId: null, entries: [] },
         princes: { entries: [] },
         relationships: { journalId: null, entries: [] },

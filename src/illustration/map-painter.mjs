@@ -1,7 +1,7 @@
 // Welds terrain tiles, rivers and cliffs into one picture of the whole map. Works on any 2D canvas and knows nothing
 // about Foundry: generation/geography-image.mjs gives it the geometry of the scene.
 
-import { washOf, tileFile, TILE_CELL_SIZE, TERRAIN_VARIANTS, FEATURE_TILES } from "../tables/tiles.mjs";
+import { washOf, placeFile, tileFile, TILE_CELL_SIZE, TERRAIN_VARIANTS, FEATURE_TILES } from "../tables/tiles.mjs";
 import { legendLayout, paintLegend } from "./legend.mjs";
 import { INK, normals, ribbon, seededRandom, smooth, stroke, tracePath, wobble } from "./ink.mjs";
 
@@ -56,7 +56,10 @@ export function requiredTiles(picture) {
         if (isDrawn) files.add(`${picture.shape}/${tileFile(land, variant)}`);
         if (feature) files.add(`${picture.shape}/${tileFile(feature)}`);
     }
-    for (const { cell } of picture.legend?.entries ?? []) if (cell) files.add(`${picture.shape}/${tileFile(cell)}`);
+    for (const { cell, place } of picture.legend?.entries ?? []) {
+        if (cell) files.add(`${picture.shape}/${tileFile(cell)}`);
+        if (place) files.add(placeFile(place));
+    }
     return [...files];
 }
 
@@ -144,7 +147,7 @@ function paintGridLines(ctx, { shape, cellSize }, cells) {
 }
 
 /** One symbol of the legend, around the origin. */
-function paintSwatch(ctx, { shape }, images, { cell, line }, size) {
+function paintSwatch(ctx, { shape }, images, { cell, line, place }, size) {
     const outline = cellOutline(shape, size / (shape === "hex" ? 1.1547 : 1));
     ctx.save();
     tracePath(ctx, outline);
@@ -156,6 +159,8 @@ function paintSwatch(ctx, { shape }, images, { cell, line }, size) {
         ctx.fillRect(-size, -size, size * 2, size * 2);
         ctx.globalCompositeOperation = "source-over";
         paintTile(ctx, { shape, cellSize: size * 0.88 }, images, tileFile(cell), { x: 0, y: 0 });
+    } else if (place) {
+        ctx.drawImage(images.get(placeFile(place)), -size / 2, -size / 2, size, size);
     } else {
         const path = [{ x: -size * 0.6, y: size * 0.12 }, { x: -size * 0.15, y: -size * 0.14 }, { x: size * 0.15, y: size * 0.06 }, { x: size * 0.6, y: -size * 0.12 }];
         if (line === "river") paintRiver(ctx, path, size * 1.3, "legend");

@@ -1,9 +1,7 @@
 // Foundry-side effects for materializing Hazards — one JournalEntry ("<Map Name> -
 // Hazards") with one page per lair (matches ruins-scene.mjs's pattern — a lair has no
-// natural "owner" to group by the way a relationship or settlement has a prince). No scene
-// placement at all: the book's own "Placing Lairs" section is explicit that no random table
-// could sensibly place a lair without knowledge of the mapped area, so every page carries
-// that guidance as text instead. Kept separate from the pure roll logic in
+// natural "owner" to group by the way a relationship or settlement has a prince). Says where
+// a lair is if it is on the map, and otherwise gives the book's advice on placing it. Kept separate from the pure roll logic in
 // generation/hazards.mjs so that stays unit-testable without a real Foundry environment.
 
 import {
@@ -17,7 +15,7 @@ import {
 import { getOrCreateJournalFolder } from "./journal-folder.mjs";
 import { createJournalPages } from "./journal-pages.mjs";
 
-function lairLabel(lair) {
+export function lairLabel(lair) {
     if (lair.type === "Chaos") return `Chaos (${lair.leader})`;
     if (lair.type === "Greenskin") return `Greenskin${lair.leader ? ` (${lair.leader} led)` : ""}`;
     if (lair.type === "Monster") return lair.monster;
@@ -43,7 +41,9 @@ function renderGreenskinLairHtml(lair) {
         // Most features have no size, and a Cliff's is its height in feet.
         const { feature, size, sizeUnit } = lair.raidingArea;
         const area = size && sizeUnit === "squares" ? `${size} squares` : "no size given, choose one yourself";
-        html += `<p><strong>Raiding Area</strong> (Table 1-2 roll: ${feature}): ${area} —
+        html += lair.raidingArea.cells
+            ? `<p><strong>Raiding Area:</strong> ${lair.raidingArea.cells.length} squares, outlined on the map for the GM only.</p>`
+            : `<p><strong>Raiding Area</strong> (Table 1-2 roll: ${feature}): ${area} —
 place between principalities, moving any inconvenient villages to the edge (they're probably refugees from the Greenskins' territory).</p>`;
     }
     return html;
@@ -89,23 +89,38 @@ function renderLairHtml(lair) {
     return renderUndeadLairHtml(lair);
 }
 
-function renderLairPageHtml(lair) {
+function renderLocation({ cell, near }, map) {
+    if (!near?.cell) return `${map.describe(cell)}.`;
+    const steps = map.steps(cell, near.cell), unit = map.grid.type === "hex" ? "hex" : "square";
+    const plural = steps === 1 ? "" : unit === "hex" ? "es" : "s";
+    return `${map.describe(cell)}, ${steps} ${unit}${plural} from ${near.name ?? `a ${near.tier}`}.`;
+}
+
+/** @param {object} [map] - the placement map, if lairs are on the map */
+function renderLairPageHtml(lair, map) {
     return `<p><strong>Type:</strong> ${lair.type}</p>
 ${renderLairHtml(lair)}
-<p><strong>Placement:</strong> ${PLACEMENT_GUIDANCE}</p>`;
+${map && lair.cell ? `<p><strong>Location:</strong> ${renderLocation(lair, map)}</p>` : `<p><strong>Placement:</strong> ${PLACEMENT_GUIDANCE}</p>`}`;
 }
 
 /** Creates (or reuses, appending pages) the "<Map Name> - Hazards" JournalEntry. */
-export async function createHazardsJournal(region, lairs, startIndex) {
+export async function createHazardsJournal(region, lairs, startIndex, map) {
     const folder = await getOrCreateJournalFolder(region);
     let journal = region.hazards.journalId ? game.journal.get(region.hazards.journalId) : null;
     if (!journal) {
         journal = await JournalEntry.create({ name: `${region.geography.sceneName} - Hazards`, folder: folder.id });
     }
 
+    if (!lairs.length) return { journal, pages: [] };
     const pages = await createJournalPages(journal, lairs.map((lair, i) => ({
         name: `Lair ${startIndex + i + 1}: ${lairLabel(lair)}`,
-        text: { content: renderLairPageHtml(lair), format: CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML },
+        text: { content: renderLairPageHtml(lair, map), format: CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML },
     })));
     return { journal, pages };
+}
+
+/** Rewrites the pages of lairs that were on the map before, as their location or neighbours may have changed. */
+export async function updateHazardsJournal(journal, lairs, map) {
+    const pages = lairs.filter(({ pageId }) => journal.pages.has(pageId));
+    await journal.updateEmbeddedDocuments("JournalEntryPage", pages.map(lair => ({ _id: lair.pageId, "text.content": renderLairPageHtml(lair, map) })));
 }

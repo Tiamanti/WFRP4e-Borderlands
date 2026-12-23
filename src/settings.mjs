@@ -7,6 +7,7 @@ export const SETTINGS = {
     defaultGridShape: "defaultGridShape",
     mapStyle: "mapStyle",
     mapLegend: "mapLegend",
+    placeOnMap: "placeOnMap",
 };
 
 /** The value chosen for this region when it was created, otherwise the module setting. */
@@ -75,5 +76,14 @@ export function registerSettings() {
         config: true,
         type: Boolean,
         default: true,
+    });
+
+    game.settings.register(MODULE_ID, SETTINGS.placeOnMap, {
+        name: "BORDERLANDS.Settings.PlaceOnMap.Name",
+        hint: "BORDERLANDS.Settings.PlaceOnMap.Hint",
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: false,
     });
 }

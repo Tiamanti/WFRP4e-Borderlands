@@ -2,15 +2,16 @@
 
 ## Entry point
 
-`src/wfrp4e-borderlands.mjs` — registers the module's 6 settings (`Hooks.once("init")`) and
+`src/wfrp4e-borderlands.mjs` — registers the module's 7 settings (`Hooks.once("init")`), the hooks for pins on tiles (`registerPlaceHooks`) and
 the `/borderlands` command (`Hooks.once("setup")`), and adds the Scenes tab button
 (`Hooks.on("renderSceneDirectory")`).
 
 ## src/settings.mjs
 
-`MODULE_ID`, `SETTINGS` (key names), `regionSetting` (a region's own choice, else the setting), `registerSettings` — 6 world-scope settings: `mapStyle`
+`MODULE_ID`, `SETTINGS` (key names), `regionSetting` (a region's own choice, else the setting), `registerSettings` — 7 world-scope settings: `mapStyle`
 (String, `"illustrated"`/`"colored"`, default `"illustrated"`, read by `generateGeography`),
 `mapLegend` (Boolean, default `true`, read by `generateGeography`),
+`placeOnMap` (Boolean, default `false`, read by `map-placement.mjs` and for the legend),
 `defaultMapSize` (String, "WxH", default `"20x20"` — read by `borderlands-command.mjs` as
 `parseMapSize`'s fallback when no `mapSize=WxH` arg is given), `banLargeRegions` (Boolean,
 default `false`) and `defaultGridShape` (String, `"square"`/`"hex"` with a `choices` dropdown,
@@ -62,7 +63,7 @@ Orchestration and one module per SPECS.md process. All six phases are implemente
 | `journal-pages.mjs` | `createJournalPages` | Adds journal pages in a fixed order. Foundry may store and return documents created together in another order, so never match them to their data by index |
 | `map-size.mjs` | `parseMapSize`, `getDefaultMapSize`, `DEFAULT_MAP_SIZE` | Parses the `/borderlands` command's `mapSize=WxH` arg, defaulting to 20x20 |
 | `ruins.mjs` | `generateAncientRuins`, `rollAncientRuins`, `rollOriginalPurpose`, `rollSuggestedAge`, `pickRandomCell` | ANCIENT RUINS PROCESS rolls (Tables 1-3..1-8). `generateAncientRuins` is the `runPhase`-compatible orchestrator (throws if Geography hasn't created a scene yet); the rest are pure and unit-tested |
-| `ruins-scene.mjs` | `createRuinsJournal`, `placeRuinNotes` | Creates/appends to "`<Map Name>` - Ancient Ruins" (one page per ruin) and pins a scene `Note` per ruin, deep-linked to its page and centered on its cell — real hex center via `scene.grid.getCenterPoint` on a hex Scene, same `scene.grid.isHexagonal` branch as `geography-scene.mjs`; `ruins.mjs`'s own cell picking stays grid-shape-agnostic — isolated from the pure logic above so that stays unit-testable |
+| `ruins-scene.mjs` | `createRuinsJournal` | Creates/appends to "`<Map Name>` - Ancient Ruins" (one page per ruin). `map-places.mjs` puts them on the scene |
 | `ruins-chat.mjs` | `postRuinsSummary` | Posts the newly-generated ruins (type/menace/purpose/reason/age/cell per ruin) to chat as a GM-only ("selfroll") message |
 | `princes.mjs` | `generatePrinces`, `rollPrinces`, `convertCharacteristics` | PRINCE GENERATION SUMMARY (Tables 1-3, 2-1..2-11). `rollPrinces`/`convertCharacteristics` are pure and unit-tested; `generatePrinces` is the `runPhase`-compatible orchestrator — doesn't require a Geography scene (princes aren't placed on it, unlike Ruins) |
 | `princes-actor.mjs` | `getOrCreateActorFolder`, `createPrinceActor` | Creates the `npc` Actor per prince — linked Career/Skill/Talent Items resolved via wfrp4e's own `game.wfrp4e.utility.findExactName`/`findBaseName` (searches every compendium pack tagged with that item type, not just `wfrp4e-core`'s — this is what finds "Basic" skills like Stealth/Ride, which ship in the wfrp4e system's own pack), plus wfrp4e's standard Basic Skills set (`allBasicSkills()`, deduped against the prince's own resolved skills) so the NPC is easy to run at the table, filed into a shared "`<Map Name>`" Actor folder; `Actor.create(..., { skipItems: true })` suppresses wfrp4e's own "Add Basic Skills?" prompt, which would otherwise offer an undeduped copy of the same set — Foundry-side effects, not unit-tested per the Geography/Ruins precedent |
@@ -71,12 +72,19 @@ Orchestration and one module per SPECS.md process. All six phases are implemente
 | `relationships-journal.mjs` | `createRelationshipsJournal` | Creates/updates "`<Map Name>` - Relationships" — one page **per prince** (not per relationship), each relationship rendered as a subsection naming the *other* prince. Alliance/Rivalry/War are mutual and appear on both princes' pages; every other nature is one prince's feeling *about* the other and appears only on the feeling prince's page, not their target's (`MUTUAL_RELATIONS`, `tables/relationships.mjs`). Pages are keyed by a `princeId` flag so a re-run rebuilds a prince's page in place instead of duplicating it — isolated from the pure logic above so that stays unit-testable |
 | `relationships-chat.mjs` | `postRelationshipsSummary` | Posts the newly-generated relationships (nature/length/cause per pair) to chat as a GM-only ("selfroll") message |
 | `settlements.mjs` | `generateSettlements`, `rollTownCheck`, `rollVillageCount`, `rollHomesteadCount`, `rollEconomicResourceDetail`, `rollCommunityFeatures`, `rollSettlement`, `rollOwnerSettlements` | COMMUNITIES SUMMARY (Tables 3-1..3-7). Generated once per prince's principality plus once for the uncontrolled area (`ownerId: null`). `rollCommunityFeatures` resolves Table 3-2's full recursive chain (Chokepoint's one bonus reroll, Special's Table 3-7 dispatch including its own Roll Twice recursion and a town's Monastery result redirecting to the next village/homestead via `onMonasteryForTown`) into every feature it actually produces, not just one; a town's economic resources are topped up to its population-based minimum on top of whatever that chain already rolled. When the "Generate Names" setting is on, `generateSettlements` also rolls each prince's naming style (`names.mjs`'s `rollNamingStyleForRace`, from their race) and threads it into every one of that prince's settlements as `ownerStyle`, so `rollSettlement` can roll a `name` (`rollSettlement`/`rollOwnerSettlements` both default `generateNames` to `false` for their own testability — the setting's `true` default is enforced by `generateSettlements` reading it and passing it through explicitly). `generateSettlements` is the `runPhase`-compatible orchestrator (throws if the Princes phase hasn't run); the rest are pure and unit-tested |
-| `settlements-journal.mjs` | `createSettlementsJournal` | Creates/updates "`<Map Name>` - Settlements" — one page **per prince plus one for the uncontrolled area** (mirrors `relationships-journal.mjs`'s per-prince pattern), settlements on each page sorted largest-population-first (so a Town, when one exists, always leads), each rendered as a subsection with its features and the book's placement-preference text (no scene `Note`s — settlements are journal-only, see PLAN.md). Pages are keyed by an `ownerId` flag so a re-run rebuilds an owner's page in place instead of duplicating it — isolated from the pure logic above so that stays unit-testable |
+| `settlements-journal.mjs` | `createSettlementsJournal`, `settlementHeading` | Creates/updates "`<Map Name>` - Settlements" — one page **per prince plus one for the uncontrolled area** (mirrors `relationships-journal.mjs`'s per-prince pattern), settlements on each page sorted largest-population-first (so a Town, when one exists, always leads), each rendered as a subsection with its features and its location on the map, or the book's placement preference if it is not on it. `settlementHeading` is what pins open the page at. Pages are keyed by an `ownerId` flag so a re-run rebuilds an owner's page in place instead of duplicating it — isolated from the pure logic above so that stays unit-testable |
 | `settlements-chat.mjs` | `postSettlementsSummary` | Posts the newly-generated settlements (tier/owner/population/Stronghold/feature count per settlement) to chat as a GM-only ("selfroll") message |
 | `hazards.mjs` | `generateHazards`, `rollLairs`, `rollLair`, `rollNumberOfLairs`, `rollMonsterType`, `rollChaosLair`, `rollGreenskinLair`, `rollMonsterLair`, `rollShamblingHorde`, `rollUndeadLair` | HAZARDS SUMMARY (Tables 4-1..4-12). Table 4-1's lair count is GM-chosen (Few/Moderate/Many via `apps/lair-style-dialog.mjs`), not random — `generateHazards` throws if no style is passed. Dispatches every lair into one of four branches (Chaos/Greenskin/Monster/Undead); Chaos derives Table 4-5's followers row directly from Table 4-3's own modifier rather than an independent roll, Greenskin retries an all-zero roll and rolls a Table 1-2 raiding area past 1000 total (reusing `geography.mjs`'s `rollSpecialFeature`), Undead's Dead Lords auto-generate a full Prince-style personality (reusing `princes.mjs`'s `rollSecrets`/`rollQuirks`) plus a Shambling Horde of servants, and standalone Shambling Hordes (Table 4-12) start on a random column and roll exactly once per column in wrap-around order under a shared cumulative modifier. `generateHazards` is the `runPhase`-compatible orchestrator; the rest are pure and unit-tested |
-| `hazards-journal.mjs` | `createHazardsJournal` | Creates/appends to "`<Map Name>` - Hazards" — one page **per lair** (matches `ruins-scene.mjs`'s pattern, not the per-owner pattern — a lair has no natural owner), each page naming its type/leader/monster/undead-kind and the book's placement guidance as text (no scene placement at all, per PLAN.md's locked-in "journal-only" decision) — isolated from the pure logic above so that stays unit-testable |
+| `hazards-journal.mjs` | `createHazardsJournal`, `updateHazardsJournal`, `lairLabel` | Creates/appends to "`<Map Name>` - Hazards" — one page **per lair** (matches `ruins-scene.mjs`'s pattern, not the per-owner pattern — a lair has no natural owner), each page naming its type/leader/monster/undead-kind and its location on the map, or the book's placement guidance if it is not on it — isolated from the pure logic above so that stays unit-testable |
 | `hazards-chat.mjs` | `postHazardsSummary` | Posts the newly-generated lairs (type and a short description per lair) to chat as a GM-only ("selfroll") message |
 | `names.mjs` | `rollNamingStyleForRace`, `rollSettlementNamingStyle`, `rollPlaceName`, `rollSettlementName` | Appendix I: Border Prince Names (Tables A-1..A-12) — place names only; Princes deliberately don't get a generated personal name at all, per direction (left to the GM). `rollSettlementNamingStyle` biases 50% toward the settlement's `ownerStyle` (or `"Flavourful"` when there's no owner — the uncontrolled area), 10% each toward the other 5 styles. Consumed only by `settlements.mjs`, gated behind the "Generate Names" setting |
+| `placement-map.mjs` | `createPlacementMap`, `pickBest`, `keyOf` | What the placement rules ask about a map: terrain, rivers, cliffs, passes, owners, distances in cells. `pickBest` takes the cell with the lowest score. Pure, unit-tested |
+| `principalities.mjs` | `placePrincipalities` | Grows a territory per prince from a capital, avoiding rough land and crossings. Pure, unit-tested |
+| `settlement-placement.mjs` | `placeSettlements`, `placeForFeatures` | Where settlements go (p. 43-44, 47). Sets `cell`. Pure, unit-tested |
+| `lair-placement.mjs` | `placeLairs`, `behaviourOf` | Where lairs go (p. 60, 64), and the raiding areas of hordes. Sets `cell`, `near`, `raidingArea.cells`. Pure, unit-tested |
+| `map-placement.mjs` | `publishSettlements`, `publishLairs`, `placeAgain`, `showRuins` | Called by the phases: places what is not on the map yet, writes the journals, shows the tiles. `placeAgain` is for a new Geography |
+| `map-places.mjs` | `showPlaces`, `showBorders`, `readMovedPlaces`, `removePlaces`, `registerPlaceHooks` | Foundry side: a Tile plus an invisible pin per place, borders as Drawings, and hooks that keep pins on their tiles |
+| `map-outline.mjs` | `outlineOf`, `inset` | Outlines of groups of cells. Pure, unit-tested |
 
 ## src/illustration/
 
@@ -93,7 +101,8 @@ Paints illustrated maps. No Foundry dependency; `tools/tiles/` uses it too.
 | File | Purpose |
 |------|---------|
 | `art.mjs` | Draws each tile and the paper |
-| `generate.mjs` | `npm run tiles`: writes all tiles to `assets/tiles/{hex,square}/`, in Chromium |
+| `places.mjs` | Draws the signs of settlements, ruins and lairs |
+| `generate.mjs` | `npm run tiles`: writes all images to `assets/tiles/{hex,square,places}/`, in Chromium |
 | `preview.mjs` | Paints a random region without Foundry |
 | `browser.mjs` | Opens the Chromium page both use |
 
@@ -128,7 +137,8 @@ are built as static HTML strings in `geography-journal.mjs`/`ruins-scene.mjs`/
     journalFolderId: null,
     actorFolderId: null,
     options: {}, // from the Create Borderland form, keys as in SETTINGS, plus lairStyle
-    geography: { sceneId: null, sceneName: "Borderlands", mapSize: { width: 20, height: 20 }, journalId: null, log: [] },
+    territories: new Map(), // actor id of the prince by "x,y", if settlements are placed on the map
+    geography: { sceneId: null, sceneName: "Borderlands", mapSize: { width: 20, height: 20 }, journalId: null, log: [], map: null },
     ruins: { journalId: null, entries: [] },
     princes: { entries: [] },
     relationships: { journalId: null, entries: [] },
@@ -144,10 +154,8 @@ Table 1-1's own shape — no `cells`, since placement is a separate step from ro
 redesigned batch flow: see `geography-terrain.mjs`/`geography-rivers.mjs`/
 `geography-features.mjs`). `region.geography.sceneId` points at the `Scene` document
 `generateGeography` creates (or reuses, clearing its Drawings, on a re-run) the first time it
-runs. The placement structures themselves (`grid`/`regions`/`rivers`/`cliffs`) are **not**
-persisted on `region` — they live only in memory for the duration of one `generateGeography`
-call; the Scene's Drawings are the source of truth afterward, same as every later phase reads
-terrain-at-cell off the scene rather than off `region`. `region.journalFolderId` and
+runs. `region.geography.map` keeps the placed `{ grid, rivers, cliffs }` in memory for `map-placement.mjs`. Settlements, lairs and
+ruins on the map have a `cell` (`{x, y}`) and a `tileId`, or `isRemoved` once the GM deleted their tile. `region.journalFolderId` and
 `region.geography.journalId` are set when `generateGeography` creates the shared
 "`<Map Name>`" folder and the "`<Map Name>` - Geography" JournalEntry inside it.
 
@@ -187,9 +195,8 @@ homesteads per prince, and once more for the uncontrolled area (always treated a
 produce more than one), each entry either `{ kind: "Resource"|"Craft"|"Oddity"|"Market",
 detail, isStronghold }` (an Economic Resource hit) or `{ type: "Stronghold"|"Chokepoint"|
 "Cultists"|"Hospital"|"MagicalEffect"|"Monastery"|"Monster"|"Templars"|"Witch"|"Wizard" }`.
-No scene placement — every settlement's journal page carries the book's placement
-preference as text instead (`PLACEMENT_GUIDANCE`, `tables/settlements.mjs`), per the
-locked-in "journal-only" decision (PLAN.md). `name` is only present when the "Generate
+Without a `cell`, the journal page carries the book's placement advice
+(`PLACEMENT_GUIDANCE`, `tables/settlements.mjs`). `name` is only present when the "Generate
 Names" setting is on (`generation/names.mjs`, Appendix I) — omitted entirely, not `null`,
 when it's off. `region.settlements.journalId` points at the
 shared "`<Map Name>` - Settlements" JournalEntry, reused (pages rebuilt in place) on repeat
@@ -205,8 +212,7 @@ principle, style, secrets, quirks } }`), `"Lone Menace"` (`{ menace }`), or `"Sh
 Horde"` (`{ horde: <horde> }`) — a `<horde>` object is always `{ counts, total, cursed }`.
 Table 4-1's lair count is GM-chosen (Few/Moderate/Many, prompted via
 `apps/lair-style-dialog.mjs` before `runPhase` is called), not random, so `generateHazards`
-throws if no style is passed. No scene placement — every lair's journal page carries the
-book's placement preference as text instead (`PLACEMENT_GUIDANCE`, `tables/hazards.mjs`),
-per the locked-in "journal-only" decision (PLAN.md). `region.hazards.journalId` points at
+throws if no style is passed. Without a `cell`, the journal page carries the book's placement advice
+(`PLACEMENT_GUIDANCE`, `tables/hazards.mjs`). `region.hazards.journalId` points at
 the shared "`<Map Name>` - Hazards" JournalEntry, reused (new pages appended, one per lair —
 lairs have no natural owner to rebuild-in-place by) on repeat runs rather than recreated.

@@ -228,6 +228,9 @@ A new **Default Grid Shape** world setting (`defaultGridShape`, "square"/"hex", 
 (terrain blobs, rivers, cliffs, special features) and Ancient Ruins' Note placement all now
 work for either. See PLAN.md's "Hex grid support" section for the full plan.
 
+- **On the map it is the even rows that lie half a hex further right**, although Foundry's `HEXODDR` shifts the odd ones:
+  `hexColumnOf` moves the even rows by a whole column. The neighbour math (`offsetToCube`/`cubeToOffset`) follows the map.
+  It used the odd-r formulas until settlements were added, which made two of the six neighbours cells that do not touch.
 - **One hex orientation for v1: pointy-top, odd-row offset** (Foundry's `HEXODDR`). The other
   3 orientations (flat-top, even-offset) are the same amount of extra work per orientation for
   no functional gain — the hard part is the square/hex abstraction, not which layout sits
@@ -247,7 +250,7 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
   `freeCells`/`freeBorderCells`/`cellsOfRegion`/`cellsOfType` needed **no changes at all** —
   border-ness and iteration are rectangle concepts, identical for both types.
 - **Hex neighbor/distance math converts offset coordinates to cube coordinates internally**
-  (`offsetToCube`/`cubeToOffset`, standard odd-r formulas, reimplemented directly rather than
+  (`offsetToCube`/`cubeToOffset`, even-r formulas, reimplemented directly rather than
   relying on Foundry's `HexagonalGrid` class) — cube coordinates make the 6 neighbor
   directions parity-independent (same 6 deltas regardless of row), where offset coordinates'
   neighbor deltas differ between even and odd rows. Kept pure/no-Foundry-dependency so this
@@ -420,11 +423,80 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
   would draw it across the legend too.
 - **The legend only lists what is on the map**, and gets more columns instead of smaller text when the map is low.
 
+## Settlements and lairs on the map
+
+- **Off by default**, by direction. One option covers territories, borders, settlements and lairs, as the rules for
+  settlements need the territories. Ruins are always on the map.
+- **Players see borders and settlements, but not lairs, ruins and raiding areas**, by direction. The names on the pins
+  follow the permissions of the journal.
+- **One place per cell**, by direction. What does not fit stays in the journal and is named in chat. A 20x20 map typically
+  has 48 settlements (2000 simulated regions).
+- **A Tile with an invisible pin on top**: tiles have no label and cannot be clicked. The pin moves and goes away with it.
+- **The signs copy the visual language of old survey maps** (`docs/okolice_middenheim.jpg` is the reference): red roofs inside pale
+  walls with bastions, a white ring for a village, ploughed fields, and black badges for lairs. A Stronghold gets walls.
+  Homesteads and villages have several images, as there are so many of them, and every settlement is rotated at random. Their paper is see-through, so that the land shows.
+- **The GM's changes win.** Before placing anything, the module reads where tiles are now. A deleted tile does not come back.
+- **A new Geography places everything again**, except ruins, which do not depend on the land.
+
+### Territories (p. 33)
+
+- One capital cell per prince, spread out over plains and hills, preferring a Fertile Valley, then a Tor, then a river.
+- Territories grow in turns, always taking the cheapest neighbouring cell: plains and hills are cheap; badlands, swamps and
+  mountains expensive; crossing a river or cliff costs extra. Borders then follow the landscape, as the book asks.
+- If all princes together want more than 70% of the map, every territory shrinks by the same factor. That happens in 45% of
+  regions. The rolled size stays with the prince and still decides the number of villages.
+- Borders are drawn as an outline with the prince's name.
+
+### Settlements (p. 43, 44, 47)
+
+Every rule is a ranked list of cells. The best rank wins, ties are rolled. One settlement per cell, never on a ruin, volcano,
+geyser, pool, waterfall, whirlpool or cave. Order: towns, settlements whose feature needs a certain place, villages, homesteads.
+
+| Settlement | Ranking |
+|---|---|
+| Town | Fertile Valley > Tor > river in plains > river in hills > next to a ruin, cliff or special feature > anywhere |
+| Village | as a town, after it; then plains > hills > the rest. Not next to another village if avoidable |
+| Homestead | as a village, but two cells away from every settlement if possible. By direction: the book has them mostly in mountains, swamps and the edges of the badlands |
+| Unclaimed | same rules, outside all territories |
+
+Features that override the terrain (book: features "may make them more suitable for other locations"). Only chokepoints and
+mines have a rule or example in the book, the rest is our reading:
+
+| Feature | Place |
+|---|---|
+| Chokepoint | river crossing or pass: passable land squeezed between mountains, swamps, cliffs or a river, best on a border |
+| Mine, stone or marble quarry | hills or mountains |
+| Clay quarry, Potter | river or swamp |
+| Furs, Carpenter, Bowyer, Cooper | forest |
+| Medicinal Plants | forest or swamp |
+| Vintner, Brewer | hills or plains with grass |
+| Market | river, central in the territory |
+| Stronghold, Templars | hills or a border |
+| Cultists, Witch, Wizard | far from the town, near a border |
+
+### Lairs (p. 60, 61, 64)
+
+| Lair behaviour | Who | Place |
+|---|---|---|
+| Tied to a community | Tribute monsters; first any settlement that rolled the "Monster" feature | 1-2 cells from it |
+| Raider | Raider monsters, Gor, Bestigor, raiding Chaos Warriors, Greenskins up to 1000 | 3-4 cells from a community |
+| Keeps to itself | Reclusive monsters, lone Mutants | difficult terrain, at least 3 cells from every settlement |
+| Guards something | Guardian monsters, Minotaur | next to a ruin, else as "keeps to itself" |
+| Wants to rule | Daemon, Chaos Warrior with "Rulership", large Mutant groups | near an unclaimed settlement, outside every territory |
+| Undead | Dead Lord, Lone Menace, Shambling Horde | next to a ruin (one with the Undead menace first), else as "keeps to itself" |
+| Greenskin horde over 1000 | | the middle of its raiding area, between principalities |
+
+- The community is never a town in a principality ("would guarantee a state of war"). Villages with Cultists attract Chaos.
+- Terrain breaks ties: Great Eagle, Griffon, Hippogriff and Wyvern in mountains; Giant in hills; Hydra in swamps.
+- Raiding area: Table 1-2 gives no size in 91% of cases. The book's own example uses 70 and 89 squares, so the module rolls d%,
+  limited to the connected unclaimed land, which hordes share evenly. "Inconvenient villages" inside it move to its edge. Its outline is only shown to the GM.
+- Without settlements (Hazards run first), only the terrain and ruin rules count.
+
 ## Ancient Ruins
 
 - One-shot batch generation via the generic `runPhase` flow — no per-step GM decision the
   way Geography's grid-fill needs.
-- One JournalEntry, one page per ruin; a scene `Note` per ruin deep-links to its page. Ruins
+- One JournalEntry, one page per ruin; a hidden Tile with a pin per ruin deep-links to its page. Ruins
   land on a uniformly random already-painted cell, deduplicated against other ruins.
 - Table 1-7 has no "Oddity" column — resolved by auto-rolling twice on two random *other*
   columns and combining both purposes (the book's own suggestion, mechanized).
@@ -436,8 +508,8 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
 
 - Full linked Career/Skill/Talent Items (not just text) on `npc` Actors, filed into a shared
   Actor folder.
-- Principality is rolled for size only — no auto-placement; the GM draws its boundary by
-  hand once they've decided where.
+- Principality is rolled for size only. It gets a place on the map if "Place Settlements and Lairs" is on, otherwise the
+  GM draws its boundary by hand.
 - The 7 Table 2-1 example statblocks are **hand-converted 2e->4e once**, at table-
   transcription time (`tables/princes.mjs`) — not a live ~90-row lookup engine run on every
   roll. `Conversion_Rules.pdf` was used only as a one-time reference during that transcription.
@@ -482,10 +554,8 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
 
 ## Settlements
 
-- Journal-only, **no scene placement at all**, even for the uncontrolled area — chosen over
-  auto-placing by terrain preference, consistent with principality boundaries themselves
-  already being GM-hand-placed. Each settlement's page states the book's placement
-  preference as text instead.
+- Journal-only unless "Place Settlements and Lairs" is on. Each settlement's page then states the book's placement
+  preference as text.
 - One page per prince plus one for the uncontrolled area (mirrors Relationships' pattern).
 - `rollCommunityFeatures` resolves Table 3-2's *entire* recursive chain into every feature it
   actually produces (Chokepoint's one bonus reroll, Special's Table 3-7 dispatch including
@@ -517,9 +587,8 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
   per horde, not within one — same shape as Settlements' Table 3-2 chain).
 - One page **per lair** (not per-owner) — a lair has no natural owner to group by; matches
   Ancient Ruins' append-only pattern instead of Relationships'/Settlements' rebuild-in-place.
-- Placement is fully journal-text-only, even more explicitly than Settlements — the book's
-  own "Placing Lairs" section states outright that no random table could sensibly place a
-  lair without knowledge of the mapped area.
+- Journal-only unless "Place Settlements and Lairs" is on. The book has no random table for it, as that "could not produce
+  sensible results" without knowing the map. The module does know the map.
 - **Table 4-2 house-ruled**, on user request: the book's own bands (confirmed via
   `pdftotext -table`) are 1-2 Chaos, 3-7 Greenskin, 8 Monster (a single roll), 9-10 Undead —
   Monster's 1-in-10 odds were judged too rare, so Greenskin was narrowed to 3-5 and Monster

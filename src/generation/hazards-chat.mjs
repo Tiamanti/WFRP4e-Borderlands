@@ -21,17 +21,18 @@ function describeLair(lair, number) {
     return `<li><strong>${number}: Undead</strong> — Shambling Horde of ${lair.horde.total}${lair.horde.cursed ? " (cursed)" : ""}</li>`;
 }
 
-function renderHazardsSummaryHtml(region, newLairs, startIndex) {
+function renderHazardsSummaryHtml(region, newLairs, startIndex, unplaced) {
     const items = newLairs.map((lair, i) => describeLair(lair, startIndex + i + 1)).join("");
     return `<h3>${region.geography.sceneName} — Hazards Results</h3>
 <p>${newLairs.length} lair${newLairs.length === 1 ? "" : "s"} generated.</p>
-<ol>${items}</ol>`;
+<ol>${items}</ol>
+${unplaced.length ? `<p>No room on the map for ${unplaced.length} of them.</p>` : ""}`;
 }
 
 /** Posts the newly-generated lairs as a GM-only ("selfroll") chat message. */
-export async function postHazardsSummary(region, newLairs, startIndex) {
+export async function postHazardsSummary(region, newLairs, startIndex, unplaced = []) {
     const chatData = ChatMessage.applyRollMode({
-        content: renderHazardsSummaryHtml(region, newLairs, startIndex),
+        content: renderHazardsSummaryHtml(region, newLairs, startIndex, unplaced),
         speaker: ChatMessage.getSpeaker(),
     }, "selfroll");
     return ChatMessage.create(chatData);

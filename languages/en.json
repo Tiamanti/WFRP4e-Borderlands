@@ -47,6 +47,11 @@
   "BORDERLANDS.Settings.MapStyle.Colored": "Colored cells",
   "BORDERLANDS.Settings.MapLegend.Name": "Map Legend",
   "BORDERLANDS.Settings.MapLegend.Hint": "Illustrated maps get a panel on the right that explains the symbols on the map. The scene is wider than the map then.",
+  "BORDERLANDS.Settings.PlaceOnMap.Name": "Place Settlements and Lairs",
+  "BORDERLANDS.Settings.PlaceOnMap.Hint": "Gives every prince a piece of the map, draws the borders, and puts settlements and monster lairs on it by the rules of the book. Players see borders and settlements, but not lairs.",
+  "BORDERLANDS.RegionDetails.PlaceOnMap": "Place Settlements and Lairs",
+  "BORDERLANDS.RegionDetails.PlaceOnMapHint": "Also gives every prince a piece of the map. Lairs are hidden from players.",
+  "BORDERLANDS.RaidingArea": "Greenskin raids",
   "BORDERLANDS.Legend": "Legend",
   "BORDERLANDS.PaintingMap": "Painting the map…",
   "BORDERLANDS.MapImageFailed": "The map image could not be made, so the map uses colored cells instead. See the console (F12) for the reason."

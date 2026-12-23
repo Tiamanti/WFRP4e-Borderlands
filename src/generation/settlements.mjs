@@ -10,7 +10,7 @@ import {
     ECONOMIC_RESOURCE_TABLE, RESOURCES_TABLE, STRONGHOLD_RESOURCES, CRAFTS_TABLE,
     STRONGHOLD_CRAFTS, ODDITIES_TABLE, SPECIAL_FEATURES_TABLE,
 } from "../tables/settlements.mjs";
-import { createSettlementsJournal } from "./settlements-journal.mjs";
+import { publishSettlements } from "./map-placement.mjs";
 import { postSettlementsSummary } from "./settlements-chat.mjs";
 import { rollNamingStyleForRace, rollSettlementName } from "./names.mjs";
 import { SETTINGS, regionSetting } from "../settings.mjs";
@@ -223,8 +223,8 @@ export async function generateSettlements(region) {
     newSettlements.push(...await rollOwnerSettlements(null, null, { generateNames })); // the uncontrolled area — no owner style to bias toward
 
     const allSettlements = [...region.settlements.entries, ...newSettlements];
-    const { journal } = await createSettlementsJournal(region, region.princes.entries, allSettlements);
-    await postSettlementsSummary(region, newSettlements, region.settlements.entries.length, allSettlements);
+    const { journal, unplaced } = await publishSettlements(region, allSettlements);
+    await postSettlementsSummary(region, newSettlements, region.settlements.entries.length, allSettlements, unplaced);
 
     return { settlements: { journalId: journal.id, entries: allSettlements } };
 }

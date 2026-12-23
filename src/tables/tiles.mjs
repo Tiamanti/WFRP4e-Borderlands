@@ -37,3 +37,18 @@ export function tileFile(cell, variant = 0) {
 export function washOf(cell) {
     return TERRAIN_WASH[cell.terrain]?.[vegetationOf(cell)] ?? null;
 }
+
+/** Size of the images of settlements, ruins and lairs, in cells. */
+export const PLACE_SIZE = 1.2;
+
+/** An invisible image for the pins that lie on top of them. */
+export const BLANK_FILE = "places/blank.webp";
+
+/** Images per kind of settlement, so that the common ones do not all look the same. The others have one. */
+export const PLACE_VARIANTS = { homestead: 8, village: 5, "homestead-stronghold": 3, "village-stronghold": 3 };
+
+/** File name of a settlement, ruin or lair. `variant` counts from 0. */
+export function placeFile(name, variant = 0) {
+    const count = PLACE_VARIANTS[name];
+    return `places/${name}${count ? `-${variant % count + 1}` : ""}.webp`;
+}

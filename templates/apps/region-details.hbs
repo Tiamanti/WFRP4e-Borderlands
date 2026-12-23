@@ -40,6 +40,13 @@
     <p class="hint">{{localize "BORDERLANDS.RegionDetails.BanLargeRegionsHint"}}</p>
 </div>
 <div class="form-group">
+    <label for="borderlands-place-on-map">{{localize "BORDERLANDS.RegionDetails.PlaceOnMap"}}</label>
+    <div class="form-fields">
+        <input type="checkbox" id="borderlands-place-on-map" name="placeOnMap" {{checked placeOnMap}}>
+    </div>
+    <p class="hint">{{localize "BORDERLANDS.RegionDetails.PlaceOnMapHint"}}</p>
+</div>
+<div class="form-group">
     <label for="borderlands-lair-style">{{localize "BORDERLANDS.RegionDetails.LairStyle"}}</label>
     <div class="form-fields">
         <select id="borderlands-lair-style" name="lairStyle">{{selectOptions lairStyles selected=lairStyle localize=true}}</select>
