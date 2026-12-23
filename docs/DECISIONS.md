@@ -381,6 +381,13 @@ work for either. See PLAN.md's "Hex grid support" section for the full plan.
   no-op, since the cells were never the problem; replaced entirely by the sliver-filling
   approach above.
 
+## Automatic run
+
+- **The number of lairs is asked in the popup**, as it is the only choice the book leaves to the GM. It then also counts
+  for the wizard's own Hazards button. `/borderlands` still asks when Hazards run.
+- **Relationships are skipped for a single prince** (one region in ten) instead of rolling more princes.
+- **Journals are not opened**, as five windows would cover the map. A failing phase stops the run.
+
 ## Scene distance
 
 - "Each square represents an area of the Border Princes, four miles on a side", so a cell is 4 mi, and a hex the same. A

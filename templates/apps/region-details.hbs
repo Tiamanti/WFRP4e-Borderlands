@@ -40,6 +40,12 @@
     <p class="hint">{{localize "BORDERLANDS.RegionDetails.BanLargeRegionsHint"}}</p>
 </div>
 <div class="form-group">
+    <label for="borderlands-lair-style">{{localize "BORDERLANDS.RegionDetails.LairStyle"}}</label>
+    <div class="form-fields">
+        <select id="borderlands-lair-style" name="lairStyle">{{selectOptions lairStyles selected=lairStyle localize=true}}</select>
+    </div>
+</div>
+<div class="form-group">
     <label for="borderlands-generate-names">{{localize "BORDERLANDS.RegionDetails.GenerateNames"}}</label>
     <div class="form-fields">
         <input type="checkbox" id="borderlands-generate-names" name="generateNames" {{checked generateNames}}>

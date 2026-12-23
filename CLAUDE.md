@@ -92,7 +92,8 @@ above.
 `apps/borderlands-wizard.mjs#BorderlandsWizard`. `renderSceneDirectory` adds the
 "Create Borderland" button (`apps/scenes-button.mjs`), which asks for the
 name, size and options first (`apps/region-details-dialog.mjs`). Those options win over the module settings for that region:
-phases read them with `settings.mjs#regionSetting(region, key)`, never `game.settings.get`.
+phases read them with `settings.mjs#regionSetting(region, key)`, never `game.settings.get`. "Continue Automatically" then calls
+`BorderlandsWizard#runAllPhases`.
 
 ## Docs
 

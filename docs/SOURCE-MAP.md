@@ -35,10 +35,10 @@ parameter into the pure roll functions below it, so those stay unit-testable wit
 
 | File | Exports | Purpose |
 |------|---------|---------|
-| `borderlands-wizard.mjs` | `BorderlandsWizard` (default) | ApplicationV2 wizard stepping through the six phases in `REGION_PHASES`; every phase (including Geography, since the redesign) runs through the generic one-shot `runPhase` flow — Hazards is the only remaining special case, prompting `promptLairStyle()` first |
-| `lair-style-dialog.mjs` | `promptLairStyle` | `DialogV2` Few/Moderate/Many prompt for Table 4-1's GM-chosen campaign style — resolves to `"few"`/`"moderate"`/`"many"`, or `undefined` if dismissed |
+| `borderlands-wizard.mjs` | `BorderlandsWizard` (default) | ApplicationV2 wizard stepping through the six phases in `REGION_PHASES`; every phase (including Geography, since the redesign) runs through the generic one-shot `runPhase` flow — Hazards is the only remaining special case, prompting `promptLairStyle()` first, unless `region.options.lairStyle` is set. `runAllPhases()` runs everything in order |
+| `lair-style-dialog.mjs` | `promptLairStyle`, `LAIR_STYLES` | `DialogV2` Few/Moderate/Many prompt for Table 4-1's GM-chosen campaign style — resolves to `"few"`/`"moderate"`/`"many"`, or `undefined` if dismissed |
 | `scenes-button.mjs` | `addCreateBorderlandButton` | Adds "Create Borderland" to the Scenes tab, which opens the wizard after `promptRegionDetails` |
-| `region-details-dialog.mjs` | `promptRegionDetails` | `DialogV2` form (`templates/apps/region-details.hbs`) for the name, size and options of a new region, prefilled from the settings. `null` if closed. Field names of the options are setting keys |
+| `region-details-dialog.mjs` | `promptRegionDetails` | `DialogV2` form (`templates/apps/region-details.hbs`) for the name, size and options of a new region, prefilled from the settings. `null` if closed. Field names of the options are setting keys, plus `lairStyle`. `isAutomatic` tells which button was clicked |
 
 ## src/generation/
 
@@ -127,7 +127,7 @@ are built as static HTML strings in `geography-journal.mjs`/`ruins-scene.mjs`/
 {
     journalFolderId: null,
     actorFolderId: null,
-    options: {}, // from the Create Borderland form, keys as in SETTINGS
+    options: {}, // from the Create Borderland form, keys as in SETTINGS, plus lairStyle
     geography: { sceneId: null, sceneName: "Borderlands", mapSize: { width: 20, height: 20 }, journalId: null, log: [] },
     ruins: { journalId: null, entries: [] },
     princes: { entries: [] },

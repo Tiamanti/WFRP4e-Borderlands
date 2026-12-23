@@ -31,6 +31,9 @@ export default class BorderlandsWizard extends HandlebarsApplicationMixin(Applic
         }
     };
 
+    /** The buttons are disabled meanwhile. */
+    #isRunning = false;
+
     /** @param {{sceneName?: string, mapSize?: {width: number, height: number}, options?: object}} [options] */
     constructor({ sceneName, mapSize, options, ...appOptions } = {}) {
         super(appOptions);
@@ -45,32 +48,63 @@ export default class BorderlandsWizard extends HandlebarsApplicationMixin(Applic
             done: isPhaseDone(this.region, phase.id),
         }));
         context.region = this.region;
+        context.isRunning = this.#isRunning;
         return context;
     }
 
     static async _onRunPhase(event, target) {
         const phaseId = target.dataset.phase;
-
-        let phaseArgs = [];
+        const args = [];
         if (phaseId === "hazards") {
-            const style = await promptLairStyle();
+            const style = this.region.options.lairStyle ?? await promptLairStyle();
             if (!style) return; // dialog dismissed
-            phaseArgs = [style];
+            args.push(style);
         }
 
-        try {
-            const before = isPhaseDone(this.region, "princes") ? this.region.princes.entries.length : 0;
-            await runPhase(this.region, phaseId, ...phaseArgs);
-            if (phaseId === "geography" || phaseId === "ruins" || phaseId === "relationships" || phaseId === "settlements" || phaseId === "hazards") {
-                game.journal.get(this.region[phaseId].journalId)?.sheet.render(true);
-            } else if (phaseId === "princes") {
-                const count = this.region.princes.entries.length - before;
-                ui.notifications.info(game.i18n.format("BORDERLANDS.PrincesGenerated", { count }));
+        const princeCount = this.region.princes.entries.length;
+        this.#isRunning = true;
+        await this.render();
+        const isDone = await this.#runPhase(phaseId, ...args);
+        this.#isRunning = false;
+        this.render();
+        if (!isDone) return;
+
+        if (phaseId === "princes") {
+            const count = this.region.princes.entries.length - princeCount;
+            ui.notifications.info(game.i18n.format("BORDERLANDS.PrincesGenerated", { count }));
+        } else {
+            game.journal.get(this.region[phaseId].journalId)?.sheet.render(true);
+        }
+    }
+
+    /** Runs all phases in order, without opening their journals. Stops when one fails. */
+    async runAllPhases() {
+        this.#isRunning = true;
+        await this.render();
+        let isDone = true;
+        for (const { id } of REGION_PHASES) {
+            // One roll in ten makes a single prince, who has nobody to relate to.
+            if (id === "relationships" && this.region.princes.entries.length < 2) {
+                ui.notifications.info(game.i18n.localize("BORDERLANDS.RelationshipsSkipped"));
+                continue;
             }
+            isDone = await this.#runPhase(id, ...id === "hazards" ? [this.region.options.lairStyle] : []);
+            if (!isDone) break;
+            await this.render();
+        }
+        this.#isRunning = false;
+        await this.render();
+        if (isDone) ui.notifications.info(game.i18n.format("BORDERLANDS.RegionReady", { name: this.region.geography.sceneName }));
+    }
+
+    async #runPhase(phaseId, ...args) {
+        try {
+            await runPhase(this.region, phaseId, ...args);
+            return true;
         } catch (err) {
             ui.notifications.warn(err.message);
             console.warn("wfrp4e-borderlands |", err);
+            return false;
         }
-        this.render();
     }
 }

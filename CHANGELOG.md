@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Map legend**: a panel to the right of an illustrated map explains the symbols on it. The scene is wider than the map
   to make room. The Map Legend setting turns it off.
 - **Create Borderland** button in the Scenes tab. It asks for the name, map size, grid shape, map style and other options
-  of the region, with the module settings as defaults, and then opens the wizard.
+  of the region, with the module settings as defaults, and then opens the wizard. **Continue Automatically** also runs
+  all six phases in order.
 - Scenes are measured in miles: every square or hex is 4 miles across.
 - Project scaffold: build tooling (Rollup/vitest), `/borderlands` command, `BorderlandsWizard`
   ApplicationV2 app, and the six-phase generation pipeline matching SPECS.md.

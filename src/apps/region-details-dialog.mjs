@@ -1,4 +1,5 @@
 import { getDefaultMapSize } from "../generation/map-size.mjs";
+import { LAIR_STYLES } from "./lair-style-dialog.mjs";
 import { MODULE_ID, SETTINGS } from "../settings.mjs";
 
 const ID = "borderlands-region-details";
@@ -14,7 +15,7 @@ class RegionDetailsDialog extends foundry.applications.api.DialogV2 {
 
 /**
  * Asks for the name, size and options of a new region. The module settings are the defaults.
- * @returns {Promise<{sceneName: string, mapSize: {width: number, height: number}, options: object}|null>} null if the dialog was closed
+ * @returns {Promise<{sceneName: string, mapSize: {width: number, height: number}, options: object, isAutomatic: boolean}|null>} null if the dialog was closed
  */
 export async function promptRegionDetails() {
     const open = foundry.applications.instances.get(ID);
@@ -32,14 +33,20 @@ export async function promptRegionDetails() {
         mapLegend: setting(SETTINGS.mapLegend),
         banLargeRegions: setting(SETTINGS.banLargeRegions),
         generateNames: setting(SETTINGS.generateNames),
+        lairStyles: LAIR_STYLES, lairStyle: "moderate",
     });
 
-    const data = await RegionDetailsDialog.input({
+    const read = (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object;
+    const data = await RegionDetailsDialog.prompt({
         id: ID,
         window: { title: "BORDERLANDS.CreateBorderland", icon: "fa-solid fa-map" },
         position: { width: 480 },
         content,
-        ok: { label: "BORDERLANDS.RegionDetails.Continue", icon: "fa-solid fa-arrow-right" },
+        ok: { label: "BORDERLANDS.RegionDetails.Continue", icon: "fa-solid fa-arrow-right", callback: read },
+        buttons: [{
+            action: "automatic", label: "BORDERLANDS.RegionDetails.ContinueAutomatically", icon: "fa-solid fa-dice",
+            callback: (event, button) => ({ ...read(event, button), isAutomatic: true }),
+        }],
         render: (event, { element }) => {
             const form = element.querySelector("form");
             // Only illustrated maps have a legend.
@@ -50,6 +57,6 @@ export async function promptRegionDetails() {
     });
     if (!data) return null;
 
-    const { sceneName, width, height, ...options } = data;
-    return { sceneName: sceneName?.trim() || "Borderlands", mapSize: { width, height }, options };
+    const { sceneName, width, height, isAutomatic = false, ...options } = data;
+    return { sceneName: sceneName?.trim() || "Borderlands", mapSize: { width, height }, options, isAutomatic };
 }

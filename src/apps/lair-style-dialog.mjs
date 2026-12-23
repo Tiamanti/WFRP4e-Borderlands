@@ -4,6 +4,12 @@
 // lightweight DialogV2 rather than a whole ApplicationV2 (see PLAN.md's "Hazards phase
 // design" section).
 
+export const LAIR_STYLES = {
+    few: "BORDERLANDS.LairStyleFew",
+    moderate: "BORDERLANDS.LairStyleModerate",
+    many: "BORDERLANDS.LairStyleMany",
+};
+
 /**
  * Prompts the GM for a campaign style (Few/Moderate/Many monster lairs — Table 4-1's three
  * columns). Returns "few"|"moderate"|"many", or `null` if the dialog was dismissed instead
@@ -14,10 +20,6 @@ export async function promptLairStyle() {
     return foundry.applications.api.DialogV2.wait({
         window: { title: game.i18n.localize("BORDERLANDS.LairStyleTitle") },
         content: `<p>${game.i18n.localize("BORDERLANDS.LairStylePrompt")}</p>`,
-        buttons: [
-            { action: "few", label: game.i18n.localize("BORDERLANDS.LairStyleFew") },
-            { action: "moderate", label: game.i18n.localize("BORDERLANDS.LairStyleModerate"), default: true },
-            { action: "many", label: game.i18n.localize("BORDERLANDS.LairStyleMany") },
-        ],
+        buttons: Object.entries(LAIR_STYLES).map(([action, label]) => ({ action, label, default: action === "moderate" })),
     });
 }

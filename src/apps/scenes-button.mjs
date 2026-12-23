@@ -3,7 +3,11 @@ import { promptRegionDetails } from "./region-details-dialog.mjs";
 
 async function createBorderland() {
     const details = await promptRegionDetails();
-    if (details) new BorderlandsWizard(details).render(true);
+    if (!details) return;
+    const { isAutomatic, ...region } = details;
+    const wizard = new BorderlandsWizard(region);
+    await wizard.render(true);
+    if (isAutomatic) await wizard.runAllPhases();
 }
 
 /** Adds "Create Borderland" below the Scenes tab's own buttons. Only GMs have a Scenes tab. */
