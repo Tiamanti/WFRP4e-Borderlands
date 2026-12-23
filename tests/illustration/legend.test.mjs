@@ -23,6 +23,11 @@ describe("legendEntries", () => {
         expect(names(legendEntries(cells, { rivers: [{}], cliffs: [{}] }))).toEqual(["Grassy Plains", "River", "Cliff"]);
     });
 
+    it("lists settlements if they will be on the map, never lairs", () => {
+        const entries = legendEntries([{ terrain: "Plains", vegetation: "Grassy" }], { ...none, hasPlaces: true });
+        expect(names(entries)).toEqual(["Grassy Plains", "Town", "Village", "Homestead"]);
+    });
+
     it("has a place for every result of the tables", () => {
         const terrains = GEOGRAPHY_TABLE.filter(entry => entry?.type === "terrain");
         const features = SPECIAL_FEATURES_TABLE.filter(entry => entry && entry.placement !== "boundary").map(entry => ({ terrain: entry.feature, vegetation: null }));

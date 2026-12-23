@@ -39,16 +39,21 @@ describe("Ancient Ruins", () => {
     });
 
     for (const shape of ["square", "hex"]) {
-        test(`pins every ruin to the middle of a different ${shape}`, async ({ fw }) => {
+        test(`puts a hidden tile and a pin in the middle of a different ${shape} for every ruin`, async ({ fw }) => {
             await game.settings.set("wfrp4e-borderlands", "defaultGridShape", shape);
             await openWizard(fw);
             await runPhase(fw, "geography");
             await runPhase(fw, "ruins", THREE_RUINS);
 
-            const cells = scene().notes.map(note => centres().findIndex(({ x, y }) => Math.hypot(x - note.x, y - note.y) < 2));
+            const cells = scene().tiles.map(tile => centres().findIndex(({ x, y }) => Math.hypot(x - tile.x, y - tile.y) < 2));
             expect(cells).toHaveLength(3);
             expect(cells).not.toContain(-1);
             expect(new Set(cells).size).toBe(3);
+            for (const tile of scene().tiles) {
+                expect(tile).toMatchObject({ hidden: true, width: 120, height: 120 });
+                expect(tile.texture.src).toContain("places/ruin.webp");
+                expect(scene().notes.filter(({ x, y }) => x === tile.x && y === tile.y)).toHaveLength(1);
+            }
             for (const note of scene().notes) expect(note.entryId).toBe(region().ruins.journalId);
         });
     }
@@ -74,7 +79,7 @@ describe("Ancient Ruins", () => {
 
         expect(second.journalId).toBe(journalId);
         expect(second.entries).toHaveLength(4);
-        expect(scene().notes.size).toBe(4);
+        expect([scene().notes.size, scene().tiles.size]).toEqual([4, 4]);
         expect(pageNames().map(name => name.split(":")[0]).sort()).toEqual(["Ruin 1", "Ruin 2", "Ruin 3", "Ruin 4"]);
     });
 });

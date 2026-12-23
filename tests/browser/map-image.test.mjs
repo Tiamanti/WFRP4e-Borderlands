@@ -29,7 +29,7 @@ async function runGeography(fw, { shape = "hex", isRerun = false } = {}) {
     return fw.executeInFoundry(async () => {
         const { region } = foundry.applications.instances.get("borderlands-wizard");
         const scene = game.scenes.get(region.geography.sceneId);
-        const src = (scene.initialLevel ?? scene).background.src;
+        const src = scene.initialLevel.background.src;
         const result = {
             id: scene.id, src, width: scene.width, height: scene.height,
             thumb: scene.thumb, gridAlpha: scene.grid.alpha,
@@ -130,7 +130,9 @@ test("Continue Automatically builds a whole region", async ({ fw }) => {
     await fw.waitForSelector("#borderlands-region-details form");
     await fw.executeInFoundry(() => {
         const dialog = document.querySelector("#borderlands-region-details");
-        Object.assign(dialog.querySelector("form").elements.sceneName, { value: "Automatic Region" });
+        const { elements } = dialog.querySelector("form");
+        elements.sceneName.value = "Automatic Region";
+        elements.placeOnMap.checked = true;
         dialog.querySelector('[data-action="automatic"]').click();
     });
     await fw.waitFor(() => [...document.querySelectorAll("#notifications .notification")].some(n => n.textContent.includes("Automatic Region is ready")), 60_000);
@@ -138,12 +140,39 @@ test("Continue Automatically builds a whole region", async ({ fw }) => {
         messages: game.messages.size,
         warnings: [...document.querySelectorAll("#notifications .warning, #notifications .error")].map(n => n.textContent),
         journals: [...foundry.applications.instances.values()].filter(app => app.document?.documentName === "JournalEntry").length,
+        kinds: Object.groupBy(canvas.tiles.placeables.map(tile => `${tile.document.flags["wfrp4e-borderlands"].kind}${tile.document.hidden ? " hidden" : ""}`), kind => kind),
+        missing: canvas.tiles.placeables.filter(tile => !tile.texture?.valid).length,
+        doubled: canvas.drawings.placeables.filter(d => d.shape.children.filter(child => child instanceof PIXI.Text).length > 1).length,
         princes: foundry.applications.instances.get("borderlands-wizard").region.princes.entries.length,
     }));
-    expect(result).toMatchObject({ warnings: [], journals: 0 });
+    expect(result).toMatchObject({ warnings: [], journals: 0, missing: 0, doubled: 0 });
+    expect(Object.keys(result.kinds).sort()).toEqual(["lair hidden", "ruin hidden", "settlement"]);
     // A region with one prince has no Relationships.
     expect(result.messages - before).toBe(result.princes > 1 ? 6 : 5);
+    await fw.executeInFoundry(async () => {
+        await Promise.all([...foundry.applications.instances.values()].filter(app => app.hasFrame).map(app => app.close()));
+        ui.notifications.clear();
+        document.querySelector("#chat-notifications")?.replaceChildren();
+        if (game.paused) await game.togglePause(false);
+    });
     await fw.screenshot("automatic.png");
+
+    // The last settlement on a page, so that the journal has to scroll to it.
+    const pin = await fw.executeInFoundry(async () => {
+        const note = canvas.notes.placeables.filter(({ document }) => document.flags["wfrp4e-borderlands"].kind === "settlement").at(-1);
+        const looks = () => [note.controlIcon.bg.visible, note.controlIcon.border.visible];
+        const idle = looks();
+        note._onHoverIn(new Event("pointerover"), { hoverOutOthers: false });
+        note.applyRenderFlags();
+        const hovered = looks();
+        note._onClickLeft2(new Event("click"));
+        return { idle, hovered, anchor: note.document.flags["wfrp4e-borderlands"].anchor, journalId: note.document.entryId, pageId: note.document.pageId };
+    });
+    expect(pin).toMatchObject({ idle: [false, false], hovered: [false, true] });
+    await fw.waitFor(({ journalId, pageId, anchor }) => {
+        const page = game.journal.get(journalId).sheet.element?.querySelector(`[data-page-id="${pageId}"].journal-entry-page`);
+        return [...page?.querySelectorAll("h3") ?? []].some(heading => heading.dataset.anchor === anchor);
+    }, 10_000, pin);
 });
 
 test("a re-run replaces the image, and colored cells remove it", async ({ fw }) => {

@@ -1,3 +1,4 @@
+import { hexColumnOf } from "../../src/generation/geography-scene.mjs";
 import { describe, it, expect, beforeEach } from "vitest";
 import {
     createPlacementGrid, isBorderCell, allCells, freeCells, freeBorderCells,
@@ -49,22 +50,34 @@ describe("geography-grid", () => {
     });
 
     describe("hex grid (pointy-top, odd-row offset)", () => {
+        it("neighbors are the cells that touch on the map", () => {
+            // Where Foundry draws a cell: its odd rows lie half a hex further right.
+            const center = ({ x, y }) => ({ x: hexColumnOf(x, y) + (y % 2) / 2, y: y * Math.sqrt(3) / 2 });
+            const grid = createPlacementGrid(8, 8, "hex");
+            for (const cell of [{ x: 4, y: 3 }, { x: 4, y: 4 }]) {
+                const from = center(cell);
+                const distances = neighborsOf(grid, cell.x, cell.y).map(center).map(to => Math.hypot(to.x - from.x, to.y - from.y));
+                expect(distances).toHaveLength(6);
+                for (const distance of distances) expect(distance).toBeCloseTo(1);
+            }
+        });
+
         it("neighborsOf is 6-directional on an interior cell, with the correct offset set for an even row", () => {
             const grid = createPlacementGrid(5, 5, "hex");
             const keys = neighborsOf(grid, 2, 2).map(c => `${c.x},${c.y}`).sort();
-            expect(keys).toEqual(["1,1", "1,2", "1,3", "2,1", "2,3", "3,2"]);
+            expect(keys).toEqual(["1,2", "2,1", "2,3", "3,1", "3,2", "3,3"]);
         });
 
-        it("neighborsOf's offset set shifts on an odd row (odd-r: odd rows offset right)", () => {
+        it("neighborsOf's offset set shifts on an odd row (even rows lie further right)", () => {
             const grid = createPlacementGrid(5, 5, "hex");
             const keys = neighborsOf(grid, 2, 1).map(c => `${c.x},${c.y}`).sort();
-            expect(keys).toEqual(["1,1", "2,0", "2,2", "3,0", "3,1", "3,2"]);
+            expect(keys).toEqual(["1,0", "1,1", "1,2", "2,0", "2,2", "3,1"]);
         });
 
         it("neighborsOf is clipped to bounds at a corner", () => {
             const grid = createPlacementGrid(5, 5, "hex");
             const keys = neighborsOf(grid, 0, 0).map(c => `${c.x},${c.y}`).sort();
-            expect(keys).toEqual(["0,1", "1,0"]);
+            expect(keys).toEqual(["0,1", "1,0", "1,1"]);
         });
 
         it("cellDistance is hex tile-step distance, not Euclidean, and disagrees with the square metric on the same coordinates", () => {
@@ -75,7 +88,7 @@ describe("geography-grid", () => {
             expect(cellDistance(grid, { x: 0, y: 0 }, { x: 2, y: 2 })).toBe(3);
             expect(cellDistance(squareGrid, { x: 0, y: 0 }, { x: 2, y: 2 })).toBeCloseTo(2.828, 2);
             // Adjacent hex neighbors are always exactly 1 apart, same as square's orthogonal case.
-            expect(cellDistance(grid, { x: 2, y: 2 }, { x: 1, y: 1 })).toBe(1);
+            expect(cellDistance(grid, { x: 2, y: 2 }, { x: 3, y: 1 })).toBe(1);
         });
     });
 
@@ -144,7 +157,7 @@ describe("geography-grid", () => {
             const grid = createPlacementGrid(5, 5, "hex");
             const claimed = claimBlobFromSeed(grid, { x: 2, y: 2 }, 7, { kind: "terrain", terrain: "Hills", regionId: 1 });
             const keys = claimed.map(c => `${c.x},${c.y}`).sort();
-            expect(keys).toEqual(["1,1", "1,2", "1,3", "2,1", "2,2", "2,3", "3,2"]);
+            expect(keys).toEqual(["1,2", "2,1", "2,2", "2,3", "3,1", "3,2", "3,3"]);
         });
     });
 });
